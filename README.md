@@ -103,7 +103,7 @@ Found an error? Have a tip to add? PRs welcome! This is a community resource.
 
 ## About
 
-Created by [Tima Jalloh](https://mstimaj.com) ([@mstimaj](https://github.com/MsTimaj)) - Tech & AI Consultant.
+Created by [Fatima Jalloh](https://mstimaj.com) ([@mstimaj](https://github.com/MsTimaj)) - Tech & AI Consultant. Mstimaj = Miss Tima J.
 
 Built with Claude Code, naturally.
 
