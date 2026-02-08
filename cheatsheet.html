@@ -1,0 +1,1536 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Claude Code CLI Cheat Sheet</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=DM+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg-deep: #0a0b0f;
+  --bg-primary: #0f1117;
+  --bg-card: #161822;
+  --bg-elevated: #1c1f2e;
+  --bg-code: #111320;
+  --border: #262940;
+  --border-accent: #363a54;
+  --text-primary: #e8eaf0;
+  --text-secondary: #8b8fa8;
+  --text-muted: #5a5e78;
+  --accent-primary: #c47dff;
+  --accent-secondary: #7d8fff;
+  --accent-warm: #f0a050;
+  --accent-green: #50d890;
+  --accent-red: #f06070;
+  --accent-cyan: #50c8e8;
+  --glow-purple: rgba(196, 125, 255, 0.08);
+  --glow-blue: rgba(125, 143, 255, 0.06);
+  --sidebar-width: 260px;
+  --font-mono: 'JetBrains Mono', 'Cascadia Code', 'Fira Code', monospace;
+  --font-body: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-display: 'Instrument Serif', Georgia, serif;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html {
+  scroll-behavior: smooth;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-accent) transparent;
+}
+
+body {
+  font-family: var(--font-body);
+  background: var(--bg-deep);
+  color: var(--text-primary);
+  line-height: 1.7;
+  font-size: 15px;
+  -webkit-font-smoothing: antialiased;
+}
+
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border-accent); border-radius: 3px; }
+
+/* ── Sidebar ── */
+.sidebar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: var(--sidebar-width);
+  height: 100vh;
+  background: var(--bg-primary);
+  border-right: 1px solid var(--border);
+  overflow-y: auto;
+  z-index: 100;
+  padding: 0;
+  scrollbar-width: none;
+}
+.sidebar::-webkit-scrollbar { display: none; }
+
+.sidebar-header {
+  padding: 28px 24px 20px;
+  border-bottom: 1px solid var(--border);
+  background: linear-gradient(170deg, var(--glow-purple) 0%, transparent 60%);
+}
+
+.sidebar-logo {
+  font-family: var(--font-display);
+  font-size: 22px;
+  color: var(--text-primary);
+  letter-spacing: -0.02em;
+  margin-bottom: 2px;
+}
+
+.sidebar-logo em {
+  color: var(--accent-primary);
+  font-style: italic;
+}
+
+.sidebar-version {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-muted);
+  letter-spacing: 0.05em;
+}
+
+.sidebar-nav { padding: 16px 0; }
+
+.nav-group-label {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--text-muted);
+  padding: 16px 24px 6px;
+}
+
+.nav-link {
+  display: block;
+  padding: 7px 24px;
+  font-size: 13px;
+  color: var(--text-secondary);
+  text-decoration: none;
+  transition: all 0.15s ease;
+  border-left: 2px solid transparent;
+}
+
+.nav-link:hover {
+  color: var(--text-primary);
+  background: var(--glow-purple);
+  border-left-color: var(--accent-primary);
+}
+
+/* ── Main Content ── */
+.main {
+  margin-left: var(--sidebar-width);
+  min-height: 100vh;
+}
+
+.hero {
+  padding: 80px 60px 60px;
+  background:
+    radial-gradient(ellipse 80% 60% at 20% 10%, rgba(196, 125, 255, 0.06) 0%, transparent 60%),
+    radial-gradient(ellipse 60% 50% at 80% 30%, rgba(125, 143, 255, 0.04) 0%, transparent 60%),
+    var(--bg-deep);
+  border-bottom: 1px solid var(--border);
+  position: relative;
+  overflow: hidden;
+}
+
+.hero::before {
+  content: '';
+  position: absolute;
+  top: 0; right: 0;
+  width: 400px; height: 400px;
+  background: conic-gradient(from 180deg at 50% 50%, transparent 0deg, rgba(196,125,255,0.03) 120deg, transparent 240deg);
+  animation: hero-rotate 20s linear infinite;
+}
+
+@keyframes hero-rotate { to { transform: rotate(360deg); } }
+
+.hero h1 {
+  font-family: var(--font-display);
+  font-size: 48px;
+  font-weight: 400;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  margin-bottom: 12px;
+  position: relative;
+}
+
+.hero h1 em {
+  font-style: italic;
+  background: linear-gradient(135deg, var(--accent-primary) 0%, var(--accent-secondary) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.hero-meta {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--text-muted);
+  display: flex;
+  gap: 20px;
+  position: relative;
+}
+
+.hero-meta span { display: flex; align-items: center; gap: 6px; }
+.hero-meta .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent-green); }
+
+.content { max-width: 920px; padding: 0 60px 80px; }
+
+/* ── Sections ── */
+.section {
+  padding-top: 60px;
+}
+
+.section-header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 32px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--border);
+}
+
+.section-number {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--accent-primary);
+  background: rgba(196,125,255,0.1);
+  padding: 4px 10px;
+  border-radius: 4px;
+  letter-spacing: 0.05em;
+}
+
+.section-header h2 {
+  font-family: var(--font-display);
+  font-size: 32px;
+  font-weight: 400;
+  letter-spacing: -0.02em;
+}
+
+/* ── Collapsible ── */
+.collapsible {
+  margin-bottom: 16px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--bg-card);
+  transition: border-color 0.2s;
+}
+
+.collapsible:hover { border-color: var(--border-accent); }
+
+.collapsible-toggle {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px;
+  background: none;
+  border: none;
+  color: var(--text-primary);
+  font-family: var(--font-body);
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: left;
+  transition: background 0.15s;
+}
+
+.collapsible-toggle:hover { background: var(--glow-purple); }
+
+.collapsible-toggle .chevron {
+  width: 20px;
+  height: 20px;
+  color: var(--text-muted);
+  transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  flex-shrink: 0;
+}
+
+.collapsible.open .collapsible-toggle .chevron { transform: rotate(180deg); }
+
+.collapsible-content {
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.collapsible.open .collapsible-content { max-height: 5000px; }
+
+.collapsible-inner { padding: 0 20px 20px; }
+
+/* ── Tables ── */
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 12px 0;
+  font-size: 14px;
+}
+
+thead th {
+  text-align: left;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--text-muted);
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg-elevated);
+}
+
+thead th:first-child { border-radius: 6px 0 0 0; }
+thead th:last-child { border-radius: 0 6px 0 0; }
+
+td {
+  padding: 10px 14px;
+  border-bottom: 1px solid rgba(38, 41, 64, 0.5);
+  vertical-align: top;
+}
+
+tr:last-child td { border-bottom: none; }
+tr:hover td { background: var(--glow-purple); }
+
+td:first-child {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--accent-primary);
+  white-space: nowrap;
+}
+
+/* ── Code Blocks ── */
+pre {
+  background: var(--bg-code);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 18px 20px;
+  margin: 12px 0;
+  overflow-x: auto;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 1.7;
+  position: relative;
+}
+
+pre .lang-tag {
+  position: absolute;
+  top: 8px;
+  right: 12px;
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--text-muted);
+  background: var(--bg-elevated);
+  padding: 2px 8px;
+  border-radius: 4px;
+}
+
+code {
+  font-family: var(--font-mono);
+  font-size: 13px;
+}
+
+p code, li code, td code {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  padding: 1px 6px;
+  border-radius: 4px;
+  font-size: 12.5px;
+  color: var(--accent-warm);
+}
+
+/* Syntax colors */
+.kw { color: var(--accent-primary); }
+.str { color: var(--accent-green); }
+.cm { color: var(--text-muted); font-style: italic; }
+.fn { color: var(--accent-secondary); }
+.num { color: var(--accent-warm); }
+.op { color: var(--text-secondary); }
+.flag { color: var(--accent-cyan); }
+.path { color: var(--accent-warm); }
+
+/* ── Lists ── */
+ul, ol { padding-left: 20px; margin: 10px 0; }
+li { margin: 5px 0; color: var(--text-secondary); }
+li strong { color: var(--text-primary); }
+
+/* ── Callout Box ── */
+.callout {
+  background: linear-gradient(135deg, rgba(196,125,255,0.06) 0%, rgba(125,143,255,0.04) 100%);
+  border: 1px solid var(--border-accent);
+  border-left: 3px solid var(--accent-primary);
+  border-radius: 0 8px 8px 0;
+  padding: 16px 20px;
+  margin: 16px 0;
+  font-size: 14px;
+}
+
+.callout-title {
+  font-weight: 700;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--accent-primary);
+  margin-bottom: 6px;
+}
+
+.callout p { color: var(--text-secondary); }
+
+/* ── Tags ── */
+.tag {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 4px;
+  letter-spacing: 0.03em;
+}
+
+.tag-green { background: rgba(80,216,144,0.12); color: var(--accent-green); }
+.tag-red { background: rgba(240,96,112,0.12); color: var(--accent-red); }
+.tag-yellow { background: rgba(240,160,80,0.12); color: var(--accent-warm); }
+.tag-purple { background: rgba(196,125,255,0.12); color: var(--accent-primary); }
+.tag-blue { background: rgba(80,200,232,0.12); color: var(--accent-cyan); }
+
+/* ── Subsection headers ── */
+h3 {
+  font-family: var(--font-body);
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin: 28px 0 12px;
+}
+
+h4 {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--accent-secondary);
+  margin: 20px 0 8px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+p { color: var(--text-secondary); margin: 8px 0; }
+
+/* ── File tree ── */
+.file-tree {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 1.8;
+  color: var(--text-secondary);
+  background: var(--bg-code);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 18px 20px;
+  margin: 12px 0;
+}
+
+.file-tree .label {
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--text-muted);
+  display: block;
+  margin-bottom: 8px;
+}
+
+.file-tree .comment { color: var(--text-muted); }
+
+/* ── Tips grid ── */
+.tips-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin: 16px 0;
+}
+
+.tip-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 18px;
+  transition: border-color 0.2s, transform 0.2s;
+}
+
+.tip-card:hover {
+  border-color: var(--accent-primary);
+  transform: translateY(-1px);
+}
+
+.tip-number {
+  font-family: var(--font-mono);
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--border-accent);
+  line-height: 1;
+  margin-bottom: 8px;
+}
+
+.tip-card h4 {
+  margin: 0 0 6px;
+  text-transform: none;
+  font-size: 14px;
+  color: var(--text-primary);
+}
+
+.tip-card p {
+  font-size: 13px;
+  margin: 0;
+}
+
+/* ── Workflow block ── */
+.workflow-block {
+  background: var(--bg-code);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 24px;
+  margin: 16px 0;
+}
+
+.workflow-phase {
+  margin-bottom: 20px;
+}
+
+.workflow-phase:last-child { margin-bottom: 0; }
+
+.workflow-phase-label {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--accent-warm);
+  margin-bottom: 8px;
+}
+
+.workflow-item {
+  display: flex;
+  gap: 12px;
+  padding: 4px 0;
+  font-size: 14px;
+}
+
+.workflow-item .cmd {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--accent-primary);
+  min-width: 220px;
+  flex-shrink: 0;
+}
+
+.workflow-item .desc { color: var(--text-muted); }
+
+/* ── Comparison table ── */
+.compare-table td:first-child {
+  color: var(--text-secondary);
+  font-family: var(--font-body);
+  font-weight: 600;
+}
+
+/* ── Print ── */
+@media print {
+  .sidebar { display: none; }
+  .main { margin-left: 0; }
+  .hero { padding: 30px 20px; }
+  .content { padding: 0 20px; }
+  .collapsible-content { max-height: none !important; }
+  body { background: white; color: #111; font-size: 11px; }
+  pre, .file-tree, .workflow-block { background: #f5f5f5; border-color: #ddd; }
+  table { font-size: 11px; }
+  .section { page-break-inside: avoid; }
+  .tips-grid { grid-template-columns: 1fr; }
+}
+
+/* ── Responsive ── */
+@media (max-width: 900px) {
+  .sidebar { display: none; }
+  .main { margin-left: 0; }
+  .hero { padding: 40px 24px; }
+  .hero h1 { font-size: 32px; }
+  .content { padding: 0 24px 60px; }
+  .tips-grid { grid-template-columns: 1fr; }
+  .workflow-item { flex-direction: column; gap: 2px; }
+  .workflow-item .cmd { min-width: auto; }
+}
+</style>
+</head>
+<body>
+
+<!-- ════════ SIDEBAR ════════ -->
+<nav class="sidebar">
+  <div class="sidebar-header">
+    <div class="sidebar-logo">Claude <em>Code</em></div>
+    <div class="sidebar-version">v2.1.37+ &middot; Opus 4.6 &middot; Feb 2026</div>
+  </div>
+  <div class="sidebar-nav">
+    <div class="nav-group-label">Commands</div>
+    <a class="nav-link" href="#slash-commands">Slash Commands</a>
+    <a class="nav-link" href="#keyboard-shortcuts">Keyboard Shortcuts</a>
+
+    <div class="nav-group-label">Tools</div>
+    <a class="nav-link" href="#tools">Built-in Tools</a>
+    <a class="nav-link" href="#mcp-servers">MCP Servers</a>
+
+    <div class="nav-group-label">Configuration</div>
+    <a class="nav-link" href="#config-files">Config File Locations</a>
+    <a class="nav-link" href="#permissions">Permissions</a>
+    <a class="nav-link" href="#hooks">Hooks</a>
+
+    <div class="nav-group-label">Extensibility</div>
+    <a class="nav-link" href="#custom-agents">Custom Agents</a>
+    <a class="nav-link" href="#custom-skills">Custom Skills</a>
+    <a class="nav-link" href="#agent-teams">Agent Teams</a>
+
+    <div class="nav-group-label">Workflows</div>
+    <a class="nav-link" href="#autonomous">Autonomous Mode</a>
+    <a class="nav-link" href="#context-mgmt">Context Management</a>
+    <a class="nav-link" href="#daily-workflow">Daily Workflow</a>
+    <a class="nav-link" href="#power-tips">Power User Tips</a>
+  </div>
+</nav>
+
+<!-- ════════ MAIN ════════ -->
+<main class="main">
+
+  <!-- Hero -->
+  <div class="hero">
+    <h1>Claude Code <em>Cheat Sheet</em></h1>
+    <div class="hero-meta">
+      <span><span class="dot"></span> v2.1.37+</span>
+      <span>Opus 4.6</span>
+      <span>February 2026</span>
+      <span>by mstimaj</span>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- ══ 01 SLASH COMMANDS ══ -->
+    <section class="section" id="slash-commands">
+      <div class="section-header">
+        <span class="section-number">01</span>
+        <h2>Slash Commands</h2>
+      </div>
+
+      <div class="collapsible open">
+        <button class="collapsible-toggle" onclick="toggleCollapsible(this)">
+          Session Management
+          <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <div class="collapsible-content"><div class="collapsible-inner">
+          <table>
+            <thead><tr><th>Command</th><th>What It Does</th></tr></thead>
+            <tbody>
+              <tr><td>/clear</td><td>Wipe conversation history, start fresh</td></tr>
+              <tr><td>/compact [focus]</td><td>Compress conversation to save context. Add focus: <code>/compact keep the auth work</code></td></tr>
+              <tr><td>/resume [id/name]</td><td>Resume a previous session</td></tr>
+              <tr><td>/rename my-session</td><td>Name current session for easy resume later</td></tr>
+              <tr><td>/rewind</td><td>Undo &mdash; restore conversation to earlier point</td></tr>
+              <tr><td>/exit</td><td>Exit Claude Code</td></tr>
+              <tr><td>/teleport</td><td>Resume a remote session from claude.ai</td></tr>
+            </tbody>
+          </table>
+        </div></div>
+      </div>
+
+      <div class="collapsible open">
+        <button class="collapsible-toggle" onclick="toggleCollapsible(this)">
+          Information &amp; Diagnostics
+          <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <div class="collapsible-content"><div class="collapsible-inner">
+          <table>
+            <thead><tr><th>Command</th><th>What It Does</th></tr></thead>
+            <tbody>
+              <tr><td>/stats</td><td>Usage graph, streaks, favorite model, session history</td></tr>
+              <tr><td>/insights</td><td>30-day personalized usage report with recommendations</td></tr>
+              <tr><td>/cost</td><td>Token usage for current session</td></tr>
+              <tr><td>/usage</td><td>Plan limits and rate limit status</td></tr>
+              <tr><td>/context</td><td>Visual grid of context window usage</td></tr>
+              <tr><td>/doctor</td><td>Health check your Claude Code installation</td></tr>
+              <tr><td>/debug [desc]</td><td>Troubleshoot current session</td></tr>
+              <tr><td>/help</td><td>General help</td></tr>
+            </tbody>
+          </table>
+        </div></div>
+      </div>
+
+      <div class="collapsible open">
+        <button class="collapsible-toggle" onclick="toggleCollapsible(this)">
+          Configuration
+          <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <div class="collapsible-content"><div class="collapsible-inner">
+          <table>
+            <thead><tr><th>Command</th><th>What It Does</th></tr></thead>
+            <tbody>
+              <tr><td>/init</td><td>Auto-generate CLAUDE.md for current project</td></tr>
+              <tr><td>/memory</td><td>Edit CLAUDE.md memory files interactively</td></tr>
+              <tr><td>/config</td><td>Open settings interface</td></tr>
+              <tr><td>/permissions</td><td>View/edit tool permissions</td></tr>
+              <tr><td>/hooks</td><td>Set up lifecycle hooks interactively</td></tr>
+              <tr><td>/agents</td><td>Create/manage custom subagents</td></tr>
+              <tr><td>/keybindings</td><td>Customize keyboard shortcuts</td></tr>
+              <tr><td>/mcp</td><td>Manage MCP server connections + OAuth</td></tr>
+              <tr><td>/theme</td><td>Change color theme</td></tr>
+              <tr><td>/statusline</td><td>Customize status line display</td></tr>
+              <tr><td>/terminal-setup</td><td>Install terminal-specific key bindings (Shift+Enter etc.)</td></tr>
+            </tbody>
+          </table>
+        </div></div>
+      </div>
+
+      <div class="collapsible open">
+        <button class="collapsible-toggle" onclick="toggleCollapsible(this)">
+          During Work
+          <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <div class="collapsible-content"><div class="collapsible-inner">
+          <table>
+            <thead><tr><th>Command</th><th>What It Does</th></tr></thead>
+            <tbody>
+              <tr><td>/model</td><td>Switch AI model (left/right arrows for effort level)</td></tr>
+              <tr><td>/fast</td><td>Toggle fast mode (same Opus 4.6, faster output)</td></tr>
+              <tr><td>/plan</td><td>Enter plan mode for complex tasks</td></tr>
+              <tr><td>/vim</td><td>Enable vim-style editing</td></tr>
+              <tr><td>/copy</td><td>Copy last response to clipboard</td></tr>
+              <tr><td>/export [file]</td><td>Export conversation to file or clipboard</td></tr>
+              <tr><td>/tasks</td><td>List background tasks</td></tr>
+              <tr><td>/todos</td><td>List current TODO items</td></tr>
+              <tr><td>/status</td><td>Show version, model, account info</td></tr>
+            </tbody>
+          </table>
+        </div></div>
+      </div>
+    </section>
+
+    <!-- ══ 02 KEYBOARD SHORTCUTS ══ -->
+    <section class="section" id="keyboard-shortcuts">
+      <div class="section-header">
+        <span class="section-number">02</span>
+        <h2>Keyboard Shortcuts</h2>
+      </div>
+
+      <div class="collapsible open">
+        <button class="collapsible-toggle" onclick="toggleCollapsible(this)">
+          Essential
+          <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <div class="collapsible-content"><div class="collapsible-inner">
+          <table>
+            <thead><tr><th>Shortcut</th><th>Action</th></tr></thead>
+            <tbody>
+              <tr><td>Enter</td><td>Send message</td></tr>
+              <tr><td>Esc</td><td>Stop Claude mid-response (preserves context)</td></tr>
+              <tr><td>Esc + Esc</td><td>Rewind / "Summarize from here"</td></tr>
+              <tr><td>Ctrl+C</td><td>Hard interrupt</td></tr>
+              <tr><td>Ctrl+D</td><td>Exit Claude Code</td></tr>
+              <tr><td>Ctrl+R</td><td>Search conversation history</td></tr>
+              <tr><td>Up / Down</td><td>Navigate previous messages</td></tr>
+            </tbody>
+          </table>
+        </div></div>
+      </div>
+
+      <div class="collapsible open">
+        <button class="collapsible-toggle" onclick="toggleCollapsible(this)">
+          Power Shortcuts
+          <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <div class="collapsible-content"><div class="collapsible-inner">
+          <table>
+            <thead><tr><th>Shortcut</th><th>Action</th></tr></thead>
+            <tbody>
+              <tr><td>Ctrl+B</td><td>Background current running task</td></tr>
+              <tr><td>Ctrl+T</td><td>Toggle task/todo list</td></tr>
+              <tr><td>Ctrl+O</td><td>Toggle verbose/transcript mode</td></tr>
+              <tr><td>Ctrl+V</td><td>Paste image into chat</td></tr>
+              <tr><td>Ctrl+S</td><td>Stash current input</td></tr>
+              <tr><td>Ctrl+\</td><td>Undo last action</td></tr>
+              <tr><td>Shift+Tab</td><td>Cycle permission modes (Normal &gt; Auto-Accept &gt; Plan &gt; Delegate)</td></tr>
+              <tr><td>Alt+P / Meta+P</td><td>Switch model without clearing prompt</td></tr>
+              <tr><td>Alt+T / Meta+T</td><td>Toggle extended thinking</td></tr>
+              <tr><td>Tab</td><td>Accept prompt suggestion</td></tr>
+            </tbody>
+          </table>
+          <div class="callout">
+            <div class="callout-title">Customization</div>
+            <p>Edit <code>~/.claude/keybindings.json</code> or run <code>/keybindings</code></p>
+          </div>
+        </div></div>
+      </div>
+    </section>
+
+    <!-- ══ 03 TOOLS ══ -->
+    <section class="section" id="tools">
+      <div class="section-header">
+        <span class="section-number">03</span>
+        <h2>Built-in Tools</h2>
+      </div>
+
+      <div class="collapsible open">
+        <button class="collapsible-toggle" onclick="toggleCollapsible(this)">
+          Always Available
+          <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <div class="collapsible-content"><div class="collapsible-inner">
+          <table>
+            <thead><tr><th>Tool</th><th>Purpose</th></tr></thead>
+            <tbody>
+              <tr><td>Task</td><td>Launch specialized subagents (Explore, Bash, Plan, general-purpose)</td></tr>
+              <tr><td>Bash</td><td>Execute terminal commands</td></tr>
+              <tr><td>Glob</td><td>Find files by pattern (<code>**/*.js</code>, <code>src/**/*.ts</code>)</td></tr>
+              <tr><td>Grep</td><td>Search file contents with regex</td></tr>
+              <tr><td>Read</td><td>Read files (text, images, PDFs, Jupyter notebooks)</td></tr>
+              <tr><td>Edit</td><td>Make precise string replacements in files</td></tr>
+              <tr><td>Write</td><td>Create or overwrite files</td></tr>
+              <tr><td>NotebookEdit</td><td>Edit Jupyter notebook cells</td></tr>
+              <tr><td>WebFetch</td><td>Fetch and analyze web content</td></tr>
+              <tr><td>WebSearch</td><td>Search the internet</td></tr>
+              <tr><td>TaskCreate/Update/List/Get</td><td>Task management system</td></tr>
+              <tr><td>EnterPlanMode/ExitPlanMode</td><td>Planning workflow</td></tr>
+              <tr><td>AskUserQuestion</td><td>Interactive prompts</td></tr>
+              <tr><td>Skill</td><td>Invoke custom skills / slash commands</td></tr>
+            </tbody>
+          </table>
+        </div></div>
+      </div>
+
+      <div class="collapsible open">
+        <button class="collapsible-toggle" onclick="toggleCollapsible(this)">
+          Subagent Types (via Task tool)
+          <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <div class="collapsible-content"><div class="collapsible-inner">
+          <table>
+            <thead><tr><th>Agent</th><th>Model</th><th>Tools</th><th>Use For</th></tr></thead>
+            <tbody>
+              <tr><td>Explore</td><td>Haiku (fast)</td><td>Read-only</td><td>Quick file search, codebase exploration</td></tr>
+              <tr><td>Plan</td><td>Inherits</td><td>Read-only</td><td>Research during plan mode</td></tr>
+              <tr><td>general-purpose</td><td>Inherits</td><td>All</td><td>Complex multi-step tasks</td></tr>
+              <tr><td>Bash</td><td>Inherits</td><td>Bash only</td><td>Terminal commands in separate context</td></tr>
+              <tr><td>claude-code-guide</td><td>&mdash;</td><td>Read/Search</td><td>Questions about Claude Code features</td></tr>
+              <tr><td>Custom agents</td><td>Configurable</td><td>Configurable</td><td>Your own workflows</td></tr>
+            </tbody>
+          </table>
+        </div></div>
+      </div>
+    </section>
+
+    <!-- ══ 04 MCP SERVERS ══ -->
+    <section class="section" id="mcp-servers">
+      <div class="section-header">
+        <span class="section-number">04</span>
+        <h2>MCP Servers</h2>
+      </div>
+      <p>MCP servers extend Claude with external tools &mdash; databases, APIs, browsers, etc. They work in both Claude Desktop and Claude Code CLI (separate configs).</p>
+
+      <div class="collapsible open">
+        <button class="collapsible-toggle" onclick="toggleCollapsible(this)">
+          Your Current Setup
+          <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <div class="collapsible-content"><div class="collapsible-inner">
+          <h4>Claude Desktop</h4>
+          <p><code>AppData/Roaming/claude/claude_desktop_config.json</code></p>
+          <table>
+            <thead><tr><th>Server</th><th>Status</th></tr></thead>
+            <tbody>
+              <tr><td>filesystem</td><td><span class="tag tag-green">WORKING</span></td></tr>
+              <tr><td>puppeteer</td><td><span class="tag tag-green">WORKING</span></td></tr>
+              <tr><td>fetch</td><td><span class="tag tag-green">WORKING</span></td></tr>
+              <tr><td>sqlite</td><td><span class="tag tag-green">WORKING</span></td></tr>
+              <tr><td>memory</td><td><span class="tag tag-green">WORKING</span></td></tr>
+              <tr><td>github</td><td><span class="tag tag-yellow">NEEDS CREDENTIALS</span></td></tr>
+              <tr><td>postgres</td><td><span class="tag tag-yellow">NEEDS CREDENTIALS</span></td></tr>
+              <tr><td>gdrive</td><td><span class="tag tag-yellow">NEEDS CREDENTIALS</span></td></tr>
+              <tr><td>slack</td><td><span class="tag tag-yellow">NEEDS CREDENTIALS</span></td></tr>
+              <tr><td>gitlab</td><td><span class="tag tag-yellow">NEEDS CREDENTIALS</span></td></tr>
+            </tbody>
+          </table>
+          <h4>Claude Code CLI</h4>
+          <p><code>~/.claude.json</code> &mdash; <span class="tag tag-red">NONE CONFIGURED</span></p>
+        </div></div>
+      </div>
+
+      <div class="collapsible open">
+        <button class="collapsible-toggle" onclick="toggleCollapsible(this)">
+          Quick Setup Commands
+          <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <div class="collapsible-content"><div class="collapsible-inner">
+<pre><span class="lang-tag">bash</span>
+<span class="cm"># Import all servers from Claude Desktop into CLI</span>
+<span class="fn">claude</span> mcp add-from-claude-desktop
+
+<span class="cm"># Add servers manually</span>
+<span class="fn">claude</span> mcp add <span class="flag">--transport</span> http github https://api.githubcopilot.com/mcp/
+<span class="fn">claude</span> mcp add <span class="flag">--transport</span> stdio context7 <span class="flag">--</span> npx -y @upstash/context7-mcp
+<span class="fn">claude</span> mcp add <span class="flag">--transport</span> stdio puppeteer <span class="flag">--</span> npx -y @modelcontextprotocol/server-puppeteer
+
+<span class="cm"># With API keys</span>
+<span class="fn">claude</span> mcp add <span class="flag">--transport</span> stdio brave-search <span class="flag">--env</span> BRAVE_API_KEY=<span class="str">your_key</span> <span class="flag">--</span> npx -y @anthropic/brave-search-mcp
+
+<span class="cm"># Windows: use cmd /c wrapper for stdio</span>
+<span class="fn">claude</span> mcp add <span class="flag">--transport</span> stdio my-server <span class="flag">--</span> cmd /c npx -y @some/package
+
+<span class="cm"># Manage</span>
+<span class="fn">claude</span> mcp list                    <span class="cm"># List all configured</span>
+<span class="fn">claude</span> mcp get github              <span class="cm"># Get details</span>
+<span class="fn">claude</span> mcp remove github           <span class="cm"># Remove</span>
+/mcp                               <span class="cm"># Interactive management + OAuth</span></pre>
+        </div></div>
+      </div>
+
+      <div class="collapsible open">
+        <button class="collapsible-toggle" onclick="toggleCollapsible(this)">
+          Configuration Locations
+          <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <div class="collapsible-content"><div class="collapsible-inner">
+          <table>
+            <thead><tr><th>Scope</th><th>File</th><th>Use For</th></tr></thead>
+            <tbody>
+              <tr><td>Personal (CLI)</td><td><code>~/.claude.json</code></td><td>Your MCP servers across all projects</td></tr>
+              <tr><td>Project (shared)</td><td><code>.mcp.json</code> in project root</td><td>Team MCP servers (commit to git)</td></tr>
+              <tr><td>Desktop app</td><td><code>AppData/Roaming/claude/claude_desktop_config.json</code></td><td>Desktop-only servers</td></tr>
+            </tbody>
+          </table>
+        </div></div>
+      </div>
+
+      <div class="collapsible open">
+        <button class="collapsible-toggle" onclick="toggleCollapsible(this)">
+          Popular Servers Worth Adding
+          <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <div class="collapsible-content"><div class="collapsible-inner">
+          <table>
+            <thead><tr><th>Server</th><th>What It Does</th><th>Install</th></tr></thead>
+            <tbody>
+              <tr><td>GitHub</td><td>PRs, issues, repos</td><td><code>claude mcp add --transport http github https://api.githubcopilot.com/mcp/</code></td></tr>
+              <tr><td>Context7</td><td>Real-time library docs</td><td><code>claude mcp add --transport stdio context7 -- npx -y @upstash/context7-mcp</code></td></tr>
+              <tr><td>Brave Search</td><td>Web search API</td><td>Needs BRAVE_API_KEY</td></tr>
+              <tr><td>Sequential Thinking</td><td>Complex task breakdown</td><td>stdio server</td></tr>
+              <tr><td>Puppeteer</td><td>Browser automation, screenshots</td><td><code>npx -y @modelcontextprotocol/server-puppeteer</code></td></tr>
+              <tr><td>SQLite</td><td>Database queries</td><td><code>npx -y @modelcontextprotocol/server-sqlite</code></td></tr>
+              <tr><td>PostgreSQL</td><td>Postgres DB access</td><td><code>npx -y @modelcontextprotocol/server-postgres</code></td></tr>
+              <tr><td>Filesystem</td><td>Extended file operations</td><td><code>npx -y @modelcontextprotocol/server-filesystem</code></td></tr>
+              <tr><td>Memory</td><td>Persistent memory across sessions</td><td><code>npx -y @modelcontextprotocol/server-memory</code></td></tr>
+              <tr><td>Slack</td><td>Team messaging</td><td>Needs SLACK_TOKEN</td></tr>
+              <tr><td>Notion</td><td>Knowledge base access</td><td>Needs integration token</td></tr>
+              <tr><td>Sentry</td><td>Error monitoring</td><td><code>claude mcp add --transport http sentry https://mcp.sentry.dev/mcp</code></td></tr>
+              <tr><td>Perplexity</td><td>AI-powered research</td><td>Needs PERPLEXITY_API_KEY</td></tr>
+            </tbody>
+          </table>
+        </div></div>
+      </div>
+
+      <div class="collapsible open">
+        <button class="collapsible-toggle" onclick="toggleCollapsible(this)">
+          Using MCP Tools in Prompts
+          <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <div class="collapsible-content"><div class="collapsible-inner">
+<pre><span class="str">"Create a GitHub issue for the login bug"</span>           <span class="cm">(uses github MCP)</span>
+<span class="str">"Query the users table in postgres"</span>                  <span class="cm">(uses postgres MCP)</span>
+<span class="str">"Screenshot the homepage and check layout"</span>           <span class="cm">(uses puppeteer MCP)</span>
+<span class="str">"Search for latest React 19 patterns. use context7"</span>  <span class="cm">(uses context7 MCP)</span></pre>
+        </div></div>
+      </div>
+    </section>
+
+    <!-- ══ 05 CONFIG FILES ══ -->
+    <section class="section" id="config-files">
+      <div class="section-header">
+        <span class="section-number">05</span>
+        <h2>Configuration Files</h2>
+      </div>
+
+      <div class="file-tree">
+        <span class="label">Global (applies to ALL projects)</span>
+~/.claude/CLAUDE.md              <span class="comment">Your global instructions for Claude</span>
+~/.claude/settings.json          <span class="comment">Global settings, permissions, hooks</span>
+~/.claude/keybindings.json       <span class="comment">Custom keyboard shortcuts</span>
+~/.claude/agents/                <span class="comment">Custom subagent definitions</span>
+~/.claude.json                   <span class="comment">MCP servers, preferences, OAuth</span>
+      </div>
+
+      <div class="file-tree">
+        <span class="label">Project (per-project)</span>
+./CLAUDE.md                      <span class="comment">Project-specific instructions (commit to git)</span>
+./CLAUDE.local.md                <span class="comment">Personal project overrides (gitignored)</span>
+./.claude/settings.json          <span class="comment">Project settings (commit to git)</span>
+./.claude/settings.local.json    <span class="comment">Personal project settings (gitignored)</span>
+./.claude/agents/                <span class="comment">Project-specific agents</span>
+./.claude/skills/                <span class="comment">Custom slash commands</span>
+./.mcp.json                      <span class="comment">Project MCP servers (commit to git)</span>
+      </div>
+
+      <div class="file-tree">
+        <span class="label">Other</span>
+AppData/Roaming/claude/...json   <span class="comment">Claude Desktop MCP servers</span>
+C:\Program Files\ClaudeCode\...  <span class="comment">Managed/org IT-deployed settings</span>
+      </div>
+
+      <h3>Settings Precedence (highest to lowest)</h3>
+      <ol>
+        <li><strong>Managed</strong> (IT/org) settings</li>
+        <li><strong>CLI flags</strong> (<code>claude --permission-mode acceptEdits</code>)</li>
+        <li><strong>Local project</strong> (<code>.claude/settings.local.json</code>)</li>
+        <li><strong>Project</strong> (<code>.claude/settings.json</code>)</li>
+        <li><strong>User global</strong> (<code>~/.claude/settings.json</code>)</li>
+      </ol>
+    </section>
+
+    <!-- ══ 06 PERMISSIONS ══ -->
+    <section class="section" id="permissions">
+      <div class="section-header">
+        <span class="section-number">06</span>
+        <h2>Permissions</h2>
+      </div>
+
+      <div class="collapsible open">
+        <button class="collapsible-toggle" onclick="toggleCollapsible(this)">
+          Permission Modes
+          <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <div class="collapsible-content"><div class="collapsible-inner">
+          <table>
+            <thead><tr><th>Mode</th><th>What It Does</th><th>When To Use</th></tr></thead>
+            <tbody>
+              <tr><td>default</td><td>Prompts on first use of each tool</td><td>Normal work</td></tr>
+              <tr><td>acceptEdits</td><td>Auto-accept file edits</td><td>When you trust Claude's edits</td></tr>
+              <tr><td>plan</td><td>Read-only, no modifications</td><td>Research/exploration only</td></tr>
+              <tr><td>delegate</td><td>For agent team leads</td><td>Agent Teams mode</td></tr>
+              <tr><td>bypassPermissions</td><td>Skip all checks</td><td>Containers/sandboxes ONLY</td></tr>
+            </tbody>
+          </table>
+          <p>Toggle with <code>Shift+Tab</code> or set in settings:</p>
+<pre><span class="lang-tag">json</span>
+{
+  <span class="str">"defaultMode"</span>: <span class="str">"acceptEdits"</span>
+}</pre>
+        </div></div>
+      </div>
+
+      <div class="collapsible open">
+        <button class="collapsible-toggle" onclick="toggleCollapsible(this)">
+          Permission Rules in settings.json
+          <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <div class="collapsible-content"><div class="collapsible-inner">
+<pre><span class="lang-tag">json</span>
+{
+  <span class="str">"permissions"</span>: {
+    <span class="str">"allow"</span>: [
+      <span class="str">"Bash(npm run build)"</span>,
+      <span class="str">"Bash(npm run test *)"</span>,
+      <span class="str">"Bash(git commit *)"</span>,
+      <span class="str">"Bash(php artisan *)"</span>
+    ],
+    <span class="str">"deny"</span>: [
+      <span class="str">"Bash(rm -rf *)"</span>,
+      <span class="str">"Read(./.env)"</span>,
+      <span class="str">"Bash(git push --force *)"</span>
+    ]
+  }
+}</pre>
+          <h4>Wildcard Patterns</h4>
+          <ul>
+            <li><code>Bash(npm *)</code> &mdash; any npm command</li>
+            <li><code>Bash(git * main)</code> &mdash; git commands mentioning main</li>
+            <li><code>Read(./.env.*)</code> &mdash; all env files</li>
+            <li><code>Edit(/src/**)</code> &mdash; any file under src/</li>
+            <li><code>WebFetch(domain:github.com)</code> &mdash; only fetch from github</li>
+            <li><code>Task(Explore)</code> &mdash; allow/deny specific subagents</li>
+          </ul>
+          <div class="callout">
+            <div class="callout-title">Evaluation Order</div>
+            <p><strong>deny &gt; ask &gt; allow</strong> (first match wins)</p>
+          </div>
+        </div></div>
+      </div>
+    </section>
+
+    <!-- ══ 07 HOOKS ══ -->
+    <section class="section" id="hooks">
+      <div class="section-header">
+        <span class="section-number">07</span>
+        <h2>Hooks</h2>
+      </div>
+      <p>Automated actions that fire at specific lifecycle events. Deterministic &mdash; they ALWAYS run, unlike asking Claude to remember.</p>
+
+      <div class="collapsible open">
+        <button class="collapsible-toggle" onclick="toggleCollapsible(this)">
+          All Hook Events (14)
+          <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <div class="collapsible-content"><div class="collapsible-inner">
+          <table>
+            <thead><tr><th>Event</th><th>When</th><th>Can Block?</th></tr></thead>
+            <tbody>
+              <tr><td>SessionStart</td><td>Session begins/resumes</td><td><span class="tag tag-red">No</span></td></tr>
+              <tr><td>SessionEnd</td><td>Session terminates</td><td><span class="tag tag-red">No</span></td></tr>
+              <tr><td>UserPromptSubmit</td><td>Before processing your prompt</td><td><span class="tag tag-green">Yes</span></td></tr>
+              <tr><td>PreToolUse</td><td>Before tool executes</td><td><span class="tag tag-green">Yes (exit 2)</span></td></tr>
+              <tr><td>PostToolUse</td><td>After tool succeeds</td><td><span class="tag tag-red">No</span></td></tr>
+              <tr><td>PostToolUseFailure</td><td>After tool fails</td><td><span class="tag tag-red">No</span></td></tr>
+              <tr><td>PermissionRequest</td><td>Permission dialog appears</td><td><span class="tag tag-red">No</span></td></tr>
+              <tr><td>Notification</td><td>Claude sends notification</td><td><span class="tag tag-red">No</span></td></tr>
+              <tr><td>SubagentStart</td><td>Subagent spawned</td><td><span class="tag tag-red">No</span></td></tr>
+              <tr><td>SubagentStop</td><td>Subagent finished</td><td><span class="tag tag-red">No</span></td></tr>
+              <tr><td>Stop</td><td>Claude finishes responding</td><td><span class="tag tag-red">No</span></td></tr>
+              <tr><td>PreCompact</td><td>Before context compaction</td><td><span class="tag tag-red">No</span></td></tr>
+              <tr><td>TeammateIdle</td><td>Agent team member goes idle</td><td><span class="tag tag-red">No</span></td></tr>
+              <tr><td>TaskCompleted</td><td>Task marked complete</td><td><span class="tag tag-red">No</span></td></tr>
+            </tbody>
+          </table>
+        </div></div>
+      </div>
+
+      <div class="collapsible open">
+        <button class="collapsible-toggle" onclick="toggleCollapsible(this)">
+          Hook Types &amp; Examples
+          <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <div class="collapsible-content"><div class="collapsible-inner">
+<pre><span class="lang-tag">json</span>
+<span class="cm">// 1. Command hook (run a shell command)</span>
+{ <span class="str">"type"</span>: <span class="str">"command"</span>, <span class="str">"command"</span>: <span class="str">"your-script.sh"</span> }
+
+<span class="cm">// 2. Prompt hook (LLM makes a judgment call)</span>
+{ <span class="str">"type"</span>: <span class="str">"prompt"</span>, <span class="str">"prompt"</span>: <span class="str">"Check if tests pass"</span>, <span class="str">"model"</span>: <span class="str">"haiku"</span> }
+
+<span class="cm">// 3. Agent hook (multi-turn verification)</span>
+{ <span class="str">"type"</span>: <span class="str">"agent"</span>, <span class="str">"prompt"</span>: <span class="str">"Run full test suite"</span>, <span class="str">"timeout"</span>: <span class="num">120</span> }</pre>
+
+          <h4>Auto-format After Edits</h4>
+<pre><span class="lang-tag">json</span>
+<span class="cm">// Add to ~/.claude/settings.json</span>
+{
+  <span class="str">"hooks"</span>: {
+    <span class="str">"PostToolUse"</span>: [
+      {
+        <span class="str">"matcher"</span>: <span class="str">"Edit|Write"</span>,
+        <span class="str">"hooks"</span>: [
+          {
+            <span class="str">"type"</span>: <span class="str">"command"</span>,
+            <span class="str">"command"</span>: <span class="str">"jq -r '.tool_input.file_path' | xargs npx prettier --write"</span>
+          }
+        ]
+      }
+    ]
+  }
+}</pre>
+
+          <h4>Windows Notification When Done</h4>
+<pre><span class="lang-tag">json</span>
+{
+  <span class="str">"hooks"</span>: {
+    <span class="str">"Notification"</span>: [
+      {
+        <span class="str">"hooks"</span>: [
+          {
+            <span class="str">"type"</span>: <span class="str">"command"</span>,
+            <span class="str">"command"</span>: <span class="str">"powershell.exe -Command \"[System.Windows.Forms.MessageBox]::Show('Claude needs attention', 'Claude Code')\""</span>
+          }
+        ]
+      }
+    ]
+  }
+}</pre>
+          <div class="callout">
+            <div class="callout-title">Interactive Setup</div>
+            <p>Run <code>/hooks</code> for guided hook configuration</p>
+          </div>
+        </div></div>
+      </div>
+    </section>
+
+    <!-- ══ 08 CUSTOM AGENTS ══ -->
+    <section class="section" id="custom-agents">
+      <div class="section-header">
+        <span class="section-number">08</span>
+        <h2>Custom Agents</h2>
+      </div>
+      <p>Specialized Claude subagents with their own tools, models, and instructions. Define once, use across all projects.</p>
+
+      <div class="collapsible open">
+        <button class="collapsible-toggle" onclick="toggleCollapsible(this)">
+          Creating Agents
+          <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <div class="collapsible-content"><div class="collapsible-inner">
+          <h4>Via CLI</h4>
+<pre><span class="fn">/agents</span>  ->  Create new agent  ->  User-level (global)</pre>
+
+          <h4>Via File</h4>
+          <p>Save as <code>~/.claude/agents/wordpress-dev.md</code> (global) or <code>.claude/agents/wordpress-dev.md</code> (project):</p>
+<pre><span class="lang-tag">markdown</span>
+<span class="op">---</span>
+<span class="kw">name</span>: wordpress-dev
+<span class="kw">description</span>: WordPress development specialist
+<span class="kw">tools</span>: Read, Glob, Grep, Bash, Edit, Write
+<span class="kw">model</span>: sonnet
+<span class="op">---</span>
+
+You are a WordPress development specialist. Focus on:
+- Theme and plugin development
+- wp-config.php best practices
+- Database queries using $wpdb
+- Hook/filter system (add_action, add_filter)
+- Security: nonce verification, input sanitization</pre>
+        </div></div>
+      </div>
+
+      <div class="collapsible open">
+        <button class="collapsible-toggle" onclick="toggleCollapsible(this)">
+          Frontmatter Options
+          <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <div class="collapsible-content"><div class="collapsible-inner">
+          <table>
+            <thead><tr><th>Field</th><th>Description</th></tr></thead>
+            <tbody>
+              <tr><td>name</td><td>Unique ID (lowercase, hyphens)</td></tr>
+              <tr><td>description</td><td>When Claude should delegate to this agent</td></tr>
+              <tr><td>tools</td><td>Allowed tools (inherits all if omitted)</td></tr>
+              <tr><td>model</td><td>sonnet, opus, haiku, or inherit</td></tr>
+              <tr><td>permissionMode</td><td>default, acceptEdits, plan, etc.</td></tr>
+              <tr><td>maxTurns</td><td>Max API round-trips before stopping</td></tr>
+              <tr><td>memory</td><td>user, project, or local (persistent memory)</td></tr>
+              <tr><td>hooks</td><td>Lifecycle hooks scoped to this agent</td></tr>
+              <tr><td>mcpServers</td><td>MCP servers available to this agent</td></tr>
+            </tbody>
+          </table>
+        </div></div>
+      </div>
+    </section>
+
+    <!-- ══ 09 CUSTOM SKILLS ══ -->
+    <section class="section" id="custom-skills">
+      <div class="section-header">
+        <span class="section-number">09</span>
+        <h2>Custom Skills</h2>
+      </div>
+      <p>Reusable prompts you invoke with <code>/skill-name</code>. Like macros for Claude.</p>
+
+      <div class="collapsible open">
+        <button class="collapsible-toggle" onclick="toggleCollapsible(this)">
+          Creating &amp; Using Skills
+          <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <div class="collapsible-content"><div class="collapsible-inner">
+          <p>Save as <code>.claude/skills/deploy/SKILL.md</code>:</p>
+<pre><span class="lang-tag">markdown</span>
+<span class="op">---</span>
+<span class="kw">name</span>: deploy
+<span class="kw">description</span>: Deploy current project to production
+<span class="op">---</span>
+
+Run the deployment checklist:
+1. Run all tests
+2. Build production bundle
+3. Check for uncommitted changes
+4. Confirm with user before pushing</pre>
+          <p>Then use: <code>/deploy</code></p>
+
+          <h4>Skill Locations</h4>
+          <table>
+            <thead><tr><th>Location</th><th>Scope</th></tr></thead>
+            <tbody>
+              <tr><td>~/.claude/skills/</td><td>All your projects</td></tr>
+              <tr><td>.claude/skills/</td><td>Current project only</td></tr>
+              <tr><td>Plugin skills</td><td>When plugin enabled</td></tr>
+            </tbody>
+          </table>
+        </div></div>
+      </div>
+    </section>
+
+    <!-- ══ 10 AGENT TEAMS ══ -->
+    <section class="section" id="agent-teams">
+      <div class="section-header">
+        <span class="section-number">10</span>
+        <h2>Agent Teams <span class="tag tag-purple">EXPERIMENTAL</span></h2>
+      </div>
+      <p>Multiple Claude instances working in parallel with shared task lists and direct communication. NOT the same as subagents.</p>
+
+      <div class="collapsible open">
+        <button class="collapsible-toggle" onclick="toggleCollapsible(this)">
+          Enable &amp; How It Works
+          <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <div class="collapsible-content"><div class="collapsible-inner">
+<pre><span class="lang-tag">json</span>
+<span class="cm">// In ~/.claude/settings.json</span>
+{
+  <span class="str">"env"</span>: {
+    <span class="str">"CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS"</span>: <span class="str">"1"</span>
+  }
+}</pre>
+          <ul>
+            <li><strong>Team Lead</strong> creates tasks and spawns teammates</li>
+            <li><strong>Teammates</strong> are independent Claude sessions (own context windows)</li>
+            <li><strong>Shared task list</strong> with dependency tracking</li>
+            <li><strong>Direct messaging</strong> between teammates (not just back to lead)</li>
+            <li>Uses tmux or iTerm2 for split-pane view</li>
+          </ul>
+
+          <h4>Subagents vs Agent Teams</h4>
+          <table class="compare-table">
+            <thead><tr><th></th><th>Subagents</th><th>Agent Teams</th></tr></thead>
+            <tbody>
+              <tr><td>Context</td><td>Returns results to parent</td><td>Fully independent</td></tr>
+              <tr><td>Communication</td><td>Report to parent only</td><td>Talk to each other</td></tr>
+              <tr><td>Coordination</td><td>Parent manages</td><td>Self-coordinate via tasks</td></tr>
+              <tr><td>Cost</td><td>Lower (shared context)</td><td>Higher (separate instances)</td></tr>
+              <tr><td>Best for</td><td>Focused lookups</td><td>Large parallel workloads</td></tr>
+            </tbody>
+          </table>
+          <p>Navigate: <code>Shift+Up/Down</code> to switch between teammate panes</p>
+        </div></div>
+      </div>
+    </section>
+
+    <!-- ══ 11 AUTONOMOUS MODE ══ -->
+    <section class="section" id="autonomous">
+      <div class="section-header">
+        <span class="section-number">11</span>
+        <h2>Autonomous Mode</h2>
+      </div>
+
+      <div class="collapsible open">
+        <button class="collapsible-toggle" onclick="toggleCollapsible(this)">
+          Headless Mode (Non-Interactive)
+          <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <div class="collapsible-content"><div class="collapsible-inner">
+<pre><span class="lang-tag">bash</span>
+<span class="cm"># One-off task</span>
+<span class="fn">claude</span> <span class="flag">-p</span> <span class="str">"Explain what this project does"</span>
+
+<span class="cm"># With structured output</span>
+<span class="fn">claude</span> <span class="flag">-p</span> <span class="str">"List all API endpoints"</span> <span class="flag">--output-format</span> json
+
+<span class="cm"># Streaming for pipelines</span>
+<span class="fn">claude</span> <span class="flag">-p</span> <span class="str">"Analyze logs"</span> <span class="flag">--output-format</span> stream-json | your_tool
+
+<span class="cm"># With specific permissions</span>
+<span class="fn">claude</span> <span class="flag">-p</span> <span class="str">"Fix the login bug"</span> <span class="flag">--allowedTools</span> <span class="str">"Edit,Bash(npm run test *)"</span></pre>
+        </div></div>
+      </div>
+
+      <div class="collapsible open">
+        <button class="collapsible-toggle" onclick="toggleCollapsible(this)">
+          Long-Running &amp; Resume
+          <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <div class="collapsible-content"><div class="collapsible-inner">
+<pre><span class="lang-tag">bash</span>
+<span class="cm"># Start in a project directory</span>
+<span class="kw">cd</span> <span class="path">C:\xampp\htdocs\proveitpal-2026</span>
+
+<span class="cm"># Launch with auto-accept edits</span>
+<span class="fn">claude</span> <span class="flag">--permission-mode</span> acceptEdits
+
+<span class="cm"># Then give instructions:</span>
+<span class="cm"># "Read MASTER_PLAN.md and work through the tasks autonomously"</span></pre>
+
+<pre><span class="lang-tag">bash</span>
+<span class="cm"># Resume sessions</span>
+<span class="fn">claude</span> <span class="flag">--resume</span>                    <span class="cm"># Resume most recent</span>
+<span class="fn">claude</span> <span class="flag">--resume</span> session-name       <span class="cm"># Resume by name</span>
+<span class="fn">claude</span> <span class="flag">--from-pr</span> <span class="num">123</span>               <span class="cm"># Resume session tied to PR #123</span></pre>
+        </div></div>
+      </div>
+    </section>
+
+    <!-- ══ 12 CONTEXT MANAGEMENT ══ -->
+    <section class="section" id="context-mgmt">
+      <div class="section-header">
+        <span class="section-number">12</span>
+        <h2>Context Management</h2>
+      </div>
+
+      <div class="callout">
+        <div class="callout-title">Your sessions average 908 messages/day</div>
+        <p>Context management is critical for you. Compacting and clearing are your best friends.</p>
+      </div>
+
+      <ul>
+        <li>Run <code>/compact</code> every 30-50 messages or when switching sub-tasks</li>
+        <li>Use <code>/compact keep the database migration work</code> to preserve specific context</li>
+        <li>Run <code>/clear</code> between completely unrelated tasks</li>
+        <li>Use <code>/context</code> to see how full your context window is</li>
+        <li>Delegate verbose operations (tests, logs, big reads) to subagents</li>
+      </ul>
+
+      <h3>The Context Lifecycle</h3>
+<pre>Fresh session (100% available)
+  <span class="op">-&gt;</span> Working... messages accumulate
+  <span class="op">-&gt;</span> <span class="fn">/context</span> shows filling up
+  <span class="op">-&gt;</span> <span class="fn">/compact</span> (compresses, frees space)
+  <span class="op">-&gt;</span> Continue working
+  <span class="op">-&gt;</span> Eventually: auto-compaction kicks in
+  <span class="op">-&gt;</span> <span class="fn">/clear</span> for total reset</pre>
+    </section>
+
+    <!-- ══ 13 DAILY WORKFLOW ══ -->
+    <section class="section" id="daily-workflow">
+      <div class="section-header">
+        <span class="section-number">13</span>
+        <h2>Daily Workflow</h2>
+      </div>
+
+      <div class="workflow-block">
+        <div class="workflow-phase">
+          <div class="workflow-phase-label">Starting a Session</div>
+          <div class="workflow-item"><span class="cmd">claude</span><span class="desc">Start in current directory</span></div>
+          <div class="workflow-item"><span class="cmd">/resume my-project</span><span class="desc">Or resume previous work</span></div>
+          <div class="workflow-item"><span class="cmd">/fast</span><span class="desc">Toggle fast mode if iterating</span></div>
+        </div>
+        <div class="workflow-phase">
+          <div class="workflow-phase-label">During Work</div>
+          <div class="workflow-item"><span class="cmd">Shift+Tab</span><span class="desc">Cycle permission modes</span></div>
+          <div class="workflow-item"><span class="cmd">Alt+P</span><span class="desc">Switch models</span></div>
+          <div class="workflow-item"><span class="cmd">Ctrl+B</span><span class="desc">Background a long task</span></div>
+          <div class="workflow-item"><span class="cmd">/compact</span><span class="desc">Free up context space</span></div>
+          <div class="workflow-item"><span class="cmd">Esc</span><span class="desc">Stop mid-response</span></div>
+          <div class="workflow-item"><span class="cmd">Esc + Esc</span><span class="desc">Rewind to earlier state</span></div>
+        </div>
+        <div class="workflow-phase">
+          <div class="workflow-phase-label">Ending a Session</div>
+          <div class="workflow-item"><span class="cmd">/rename client-website-v2</span><span class="desc">Name it for later</span></div>
+          <div class="workflow-item"><span class="cmd">/cost</span><span class="desc">Check what you spent</span></div>
+          <div class="workflow-item"><span class="cmd">Ctrl+D</span><span class="desc">Exit</span></div>
+        </div>
+        <div class="workflow-phase">
+          <div class="workflow-phase-label">Maintenance</div>
+          <div class="workflow-item"><span class="cmd">/stats</span><span class="desc">Check usage patterns</span></div>
+          <div class="workflow-item"><span class="cmd">/insights</span><span class="desc">Get personalized recommendations</span></div>
+          <div class="workflow-item"><span class="cmd">/doctor</span><span class="desc">Health check</span></div>
+          <div class="workflow-item"><span class="cmd">/mcp</span><span class="desc">Check MCP server status</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══ 14 POWER TIPS ══ -->
+    <section class="section" id="power-tips">
+      <div class="section-header">
+        <span class="section-number">14</span>
+        <h2>Power User Tips</h2>
+      </div>
+
+      <div class="tips-grid">
+        <div class="tip-card">
+          <div class="tip-number">01</div>
+          <h4>Give Verification Criteria</h4>
+          <p>"Write the function AND test it" beats "write the function"</p>
+        </div>
+        <div class="tip-card">
+          <div class="tip-number">02</div>
+          <h4>Use Plan Mode for Big Tasks</h4>
+          <p><code>/plan</code> before implementing multi-file changes</p>
+        </div>
+        <div class="tip-card">
+          <div class="tip-number">03</div>
+          <h4>Pipe Data In</h4>
+          <p><code>cat error.log | claude</code> or paste screenshots with Ctrl+V</p>
+        </div>
+        <div class="tip-card">
+          <div class="tip-number">04</div>
+          <h4>Use @ References</h4>
+          <p>"Read @src/auth.ts and fix the token bug"</p>
+        </div>
+        <div class="tip-card">
+          <div class="tip-number">05</div>
+          <h4>Create Project CLAUDE.md Files</h4>
+          <p><code>/init</code> in each project directory</p>
+        </div>
+        <div class="tip-card">
+          <div class="tip-number">06</div>
+          <h4>Combine MCP Servers</h4>
+          <p>"Check Sentry errors then create GitHub issues for each"</p>
+        </div>
+        <div class="tip-card">
+          <div class="tip-number">07</div>
+          <h4>Use Subagents for Research</h4>
+          <p>"Use a subagent to find all API endpoints"</p>
+        </div>
+        <div class="tip-card">
+          <div class="tip-number">08</div>
+          <h4>Background Long Tasks</h4>
+          <p>Ctrl+B while tests run, keep working</p>
+        </div>
+        <div class="tip-card">
+          <div class="tip-number">09</div>
+          <h4>Name Your Sessions</h4>
+          <p><code>/rename</code> so you can <code>/resume</code> later</p>
+        </div>
+        <div class="tip-card">
+          <div class="tip-number">10</div>
+          <h4>Keep CLAUDE.md Lean</h4>
+          <p>If Claude does it right without the instruction, delete it</p>
+        </div>
+      </div>
+    </section>
+
+  </div>
+</main>
+
+<script>
+function toggleCollapsible(btn) {
+  const section = btn.closest('.collapsible');
+  section.classList.toggle('open');
+}
+
+// Smooth scroll offset for fixed sidebar
+document.querySelectorAll('.nav-link').forEach(link => {
+  link.addEventListener('click', e => {
+    e.preventDefault();
+    const id = link.getAttribute('href').slice(1);
+    const el = document.getElementById(id);
+    if (el) {
+      const y = el.getBoundingClientRect().top + window.scrollY - 20;
+      window.scrollTo({ top: y, behavior: 'smooth' });
+    }
+  });
+});
+
+// Highlight active nav on scroll
+const sections = document.querySelectorAll('.section');
+const navLinks = document.querySelectorAll('.nav-link');
+
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      navLinks.forEach(l => l.style.color = '');
+      navLinks.forEach(l => l.style.borderLeftColor = 'transparent');
+      const activeLink = document.querySelector(`.nav-link[href="#${entry.target.id}"]`);
+      if (activeLink) {
+        activeLink.style.color = 'var(--text-primary)';
+        activeLink.style.borderLeftColor = 'var(--accent-primary)';
+      }
+    }
+  });
+}, { threshold: 0.15, rootMargin: '-60px 0px -60% 0px' });
+
+sections.forEach(s => observer.observe(s));
+</script>
+
+</body>
+</html>
