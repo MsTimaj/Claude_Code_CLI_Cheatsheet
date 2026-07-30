@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Mami Wata — 2D Character</title>
+<style>
+  :root{ --gold:#e7b64b; --gold-l:#ffe39a; --coral:#d23a52; --aqua:#5fe6d8; --ink:#04141d; }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html,body{height:100%;overflow:hidden;background:#04141d;font-family:"Trebuchet MS","Segoe UI",system-ui,sans-serif;color:#eafffb;}
+  #stage{position:fixed;inset:0;display:block;}
+  #ui{position:fixed;inset:0;pointer-events:none;}
+
+  .panel{position:absolute;pointer-events:auto;}
+  /* left lore panel */
+  #lore{top:0;left:0;height:100%;width:min(360px,32vw);padding:40px 30px;
+    background:linear-gradient(90deg,rgba(4,20,29,.86),rgba(4,20,29,.35) 80%,transparent);
+    display:flex;flex-direction:column;justify-content:center;gap:18px;}
+  .eyebrow{font-size:12px;letter-spacing:4px;text-transform:uppercase;color:var(--aqua);opacity:.9;}
+  h1{font-family:Georgia,serif;font-size:clamp(34px,4.6vw,60px);line-height:.98;font-weight:900;
+    background:linear-gradient(180deg,var(--gold-l),var(--gold) 60%,#a9740f);
+    -webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 0 rgba(0,0,0,.4));}
+  .tag{font-size:13px;letter-spacing:6px;text-transform:uppercase;color:#bff6ef;}
+  .lore-body{font-size:14.5px;line-height:1.6;color:#cfe9e6;max-width:34ch;}
+  .lore-body b{color:var(--gold-l);}
+
+  /* right stat panel */
+  #stats{top:50%;right:0;transform:translateY(-50%);width:min(320px,30vw);padding:26px 30px 26px 24px;
+    background:linear-gradient(-90deg,rgba(4,20,29,.82),rgba(4,20,29,.25) 85%,transparent);}
+  .stat{margin-bottom:16px;}
+  .stat .row{display:flex;justify-content:space-between;font-size:12px;letter-spacing:2px;text-transform:uppercase;margin-bottom:5px;}
+  .stat .row .v{color:var(--gold-l);}
+  .track{height:9px;border-radius:6px;background:rgba(255,255,255,.1);overflow:hidden;box-shadow:inset 0 0 6px rgba(0,0,0,.5);}
+  .fill{height:100%;width:0;border-radius:6px;transition:width 1.4s cubic-bezier(.2,.8,.2,1);}
+  .f-allure{background:linear-gradient(90deg,#ff8a86,var(--coral));}
+  .f-wealth{background:linear-gradient(90deg,var(--gold-l),var(--gold));}
+  .f-healing{background:linear-gradient(90deg,#9dffd0,#2ea27a);}
+  .f-wrath{background:linear-gradient(90deg,#7ff0e4,#1f7a8c);}
+
+  #hint{position:absolute;bottom:22px;left:50%;transform:translateX(-50%);font-size:12.5px;letter-spacing:2px;color:#9fd4cf;opacity:.8;text-align:center;white-space:nowrap;}
+  #hint b{color:var(--gold-l);}
+  .badge{position:absolute;top:22px;right:28px;font-size:11px;letter-spacing:3px;color:#8fb7b3;text-transform:uppercase;}
+  @media(max-width:720px){ #lore,#stats{width:auto;background:linear-gradient(180deg,rgba(4,20,29,.8),transparent);height:auto;}
+    #lore{inset:0 0 auto 0;} #stats{inset:auto 0 60px 0;top:auto;transform:none;} }
+</style>
+</head>
+<body>
+  <canvas id="stage"></canvas>
+  <div id="ui">
+    <div class="panel" id="lore">
+      <div class="eyebrow">West African Water Spirit</div>
+      <h1>MAMI<br>WATA</h1>
+      <div class="tag">Mother of Waters</div>
+      <p class="lore-body">Half-woman, half-fish; charmer of the great <b>python</b> that arcs above her like a rainbow. She holds the <b>mirror</b> — the skin of the water, the door between worlds — and a comb for her endless hair. Bringer of <b>beauty, wealth &amp; healing</b>… and of ruin to those who break faith.</p>
+    </div>
+
+    <div class="panel" id="stats">
+      <div class="stat"><div class="row"><span>Allure</span><span class="v">94</span></div><div class="track"><div class="fill f-allure" data-w="94%"></div></div></div>
+      <div class="stat"><div class="row"><span>Wealth</span><span class="v">88</span></div><div class="track"><div class="fill f-wealth" data-w="88%"></div></div></div>
+      <div class="stat"><div class="row"><span>Healing</span><span class="v">76</span></div><div class="track"><div class="fill f-healing" data-w="76%"></div></div></div>
+      <div class="stat"><div class="row"><span>Wrath</span><span class="v">82</span></div><div class="track"><div class="fill f-wrath" data-w="82%"></div></div></div>
+    </div>
+
+    <div class="badge">2D · Canvas</div>
+    <div id="hint">move the <b>cursor</b> — she watches · <b>click</b> to invoke the tide</div>
+  </div>
+
+<script>
+const cv = document.getElementById('stage');
+const ctx = cv.getContext('2d');
+let W, H, DPR;
+function resize(){
+  DPR = Math.min(window.devicePixelRatio||1, 2);
+  W = window.innerWidth; H = window.innerHeight;
+  cv.width = W*DPR; cv.height = H*DPR;
+  cv.style.width = W+'px'; cv.style.height = H+'px';
+  ctx.setTransform(DPR,0,0,DPR,0,0);
+}
+window.addEventListener('resize', resize); resize();
+
+// ---- interaction ----
+const mouse = { x: 0.5, y: 0.5, tx:0.5, ty:0.5 };
+window.addEventListener('mousemove', e=>{ mouse.tx = e.clientX/W; mouse.ty = e.clientY/H; });
+const bubbles = [];
+function spawnBubbles(cx, cy, n, spread, up){
+  for(let i=0;i<n;i++) bubbles.push({
+    x: cx + (Math.random()*2-1)*spread, y: cy + (Math.random()*2-1)*spread*0.4,
+    r: 2+Math.random()*7, vy: -(up||(20+Math.random()*40)), vx:(Math.random()*2-1)*12,
+    life: 0, max: 3+Math.random()*3, wob: Math.random()*6.28
+  });
+}
+let flash = 0;
+window.addEventListener('mousedown', ()=>{ flash = 1; const cx=charX(), cy=charY(); spawnBubbles(cx, cy+40*scaleU(), 40, 120*scaleU()); });
+
+// ambient bubbles timer
+let bubTimer = 0;
+
+// blink
+let blink = 0, nextBlink = 2;
+
+// ---- layout helpers ----
+function scaleU(){ return Math.min(W/1150, H/1080); }         // unit scale for the figure (fits full tail)
+function charX(){ return W*0.5 + (W>720? W*0.05 : 0); }      // nudge right when side panels present
+function charY(){ return H*0.46; }
+
+// ================= DRAW =================
+let t = 0;
+function frame(dt){
+  t += dt;
+  // ease mouse
+  mouse.x += (mouse.tx-mouse.x)*Math.min(1,dt*6);
+  mouse.y += (mouse.ty-mouse.y)*Math.min(1,dt*6);
+  flash = Math.max(0, flash - dt*1.4);
+  blink -= dt; if(blink<-0.15){ nextBlink-=dt; if(nextBlink<=0){ blink=0.12; nextBlink=2+Math.random()*3; } }
+
+  drawBackground();
+  drawRays();
+  updateDrawBubbles(dt, false); // behind character
+
+  const cx = charX(), cy = charY() + Math.sin(t*0.9)*8; // gentle bob
+  const s = scaleU();
+  const lookX = (mouse.x-0.5), lookY = (mouse.y-0.5);
+  drawCharacter(cx, cy, s, lookX, lookY);
+
+  updateDrawBubbles(0, true); // foreground bubbles (already updated); draw again? handled inside
+  drawFlash();
+  requestAnimationFrame(loop);
+}
+let last = performance.now();
+function loop(now){ const dt = Math.min(0.05,(now-last)/1000); last=now; frame(dt); }
+
+// ---- background ----
+function drawBackground(){
+  const g = ctx.createRadialGradient(W*0.5, H*0.42, 60, W*0.5, H*0.5, Math.max(W,H)*0.75);
+  g.addColorStop(0,'#12586a'); g.addColorStop(0.45,'#0b3a4c'); g.addColorStop(1,'#04141d');
+  ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
+}
+function drawRays(){
+  ctx.save(); ctx.globalCompositeOperation='screen';
+  const px = (mouse.x-0.5)*40;
+  for(let i=0;i<6;i++){
+    const rx = W*(0.15+i*0.14) + px*(i%2?1:-1);
+    const sway = Math.sin(t*0.3+i)*30;
+    const g = ctx.createLinearGradient(rx,0,rx+sway,H);
+    g.addColorStop(0,'rgba(150,246,239,0.10)'); g.addColorStop(1,'rgba(150,246,239,0)');
+    ctx.fillStyle=g;
+    ctx.beginPath();
+    ctx.moveTo(rx-8,0); ctx.lineTo(rx+8,0); ctx.lineTo(rx+70+sway,H); ctx.lineTo(rx-70+sway,H); ctx.closePath(); ctx.fill();
+  }
+  ctx.restore();
+}
+function updateDrawBubbles(dt, foreground){
+  if(dt>0){ // update pass
+    bubTimer-=dt; if(bubTimer<=0){ spawnBubbles(charX()+(Math.random()*2-1)*W*0.25, H+20, 1, 40); bubTimer=0.12; }
+    for(let i=bubbles.length-1;i>=0;i--){ const b=bubbles[i]; b.life+=dt; b.wob+=dt*3;
+      b.y+=b.vy*dt; b.x+=(b.vx+Math.sin(b.wob)*10)*dt; b.vy*=0.995;
+      if(b.life>b.max||b.y<-30) bubbles.splice(i,1); }
+  }
+  // draw
+  ctx.save();
+  for(const b of bubbles){
+    const a = Math.max(0,1-b.life/b.max)*0.5;
+    ctx.beginPath(); ctx.arc(b.x,b.y,b.r,0,6.283);
+    ctx.strokeStyle='rgba(190,246,239,'+a+')'; ctx.lineWidth=1.5; ctx.stroke();
+    ctx.beginPath(); ctx.arc(b.x-b.r*0.3,b.y-b.r*0.3,b.r*0.3,0,6.283);
+    ctx.fillStyle='rgba(255,255,255,'+(a*1.2)+')'; ctx.fill();
+  }
+  ctx.restore();
+}
+function drawFlash(){
+  if(flash<=0) return;
+  ctx.save(); ctx.globalCompositeOperation='screen';
+  const cx=charX(), cy=charY(), s=scaleU();
+  const g=ctx.createRadialGradient(cx,cy+40*s,10,cx,cy+40*s,300*s);
+  g.addColorStop(0,'rgba(190,246,239,'+(flash*0.5)+')'); g.addColorStop(1,'rgba(190,246,239,0)');
+  ctx.fillStyle=g; ctx.fillRect(0,0,W,H); ctx.restore();
+}
+
+// ================= CHARACTER =================
+// All parts drawn relative to (cx,cy) with unit scale s. Local y grows downward.
+function drawCharacter(cx, cy, s, lookX, lookY){
+  ctx.save(); ctx.translate(cx,cy); ctx.scale(s,s);
+
+  drawSerpent(lookX);
+  drawTailAndBackHair();
+  drawBody();
+  drawArmsAndMirror();
+  drawHead(lookX, lookY);
+  drawCrown();
+
+  ctx.restore();
+}
+
+// serpent arching overhead with gentle sway
+function drawSerpent(lookX){
+  ctx.save();
+  const sway = Math.sin(t*0.7)*10 + lookX*14;
+  ctx.lineCap='round';
+  // shadow
+  ctx.strokeStyle='rgba(10,42,18,0.4)'; ctx.lineWidth=54;
+  arcPath(sway); ctx.stroke();
+  // body gradient
+  const g=ctx.createLinearGradient(0,-260,0,-40);
+  g.addColorStop(0,'#b7e36a'); g.addColorStop(0.5,'#5a9a3f'); g.addColorStop(1,'#2e5e2a');
+  ctx.strokeStyle=g; ctx.lineWidth=42; arcPath(sway); ctx.stroke();
+  // scale banding
+  ctx.strokeStyle='rgba(20,64,30,0.5)'; ctx.lineWidth=42;
+  ctx.setLineDash([6,20]); arcPath(sway); ctx.stroke(); ctx.setLineDash([]);
+  // gold bands
+  ctx.strokeStyle='rgba(231,182,75,0.85)'; ctx.lineWidth=6;
+  ctx.setLineDash([4,58]); arcPath(sway); ctx.stroke(); ctx.setLineDash([]);
+  // head at top
+  const hx = 0+sway*0.5, hy = -300;
+  ctx.save(); ctx.translate(hx,hy);
+  ctx.fillStyle='#5a9a3f'; ellipse(0,0,34,26); ctx.fill();
+  ctx.fillStyle='#c9ea86'; ellipse(0,-4,24,16); ctx.fill();
+  ctx.fillStyle='#1a1208'; ellipse(-13,-2,5,6); ctx.fill(); ellipse(13,-2,5,6); ctx.fill();
+  ctx.fillStyle='#ffe39a'; ellipse(-14,-3,1.6,2); ctx.fill(); ellipse(12,-3,1.6,2); ctx.fill();
+  ctx.strokeStyle='#d23a52'; ctx.lineWidth=3; ctx.beginPath();
+  ctx.moveTo(0,22); ctx.lineTo(0,40); ctx.moveTo(0,40); ctx.lineTo(-7,50); ctx.moveTo(0,40); ctx.lineTo(7,50); ctx.stroke();
+  ctx.restore();
+  ctx.restore();
+  function arcPath(sw){ ctx.beginPath(); ctx.moveTo(-210,-40);
+    ctx.bezierCurveTo(-230,-230,-90,-300+ (sw*0), -0+sw,-300);
+    ctx.bezierCurveTo(90+sw,-300,230,-230,210,-40); }
+}
+
+// back hair + swimming tail
+function drawTailAndBackHair(){
+  // ---- back hair (long draping) ----
+  ctx.save();
+  const hg=ctx.createLinearGradient(0,-150,0,260);
+  hg.addColorStop(0,'#26323f'); hg.addColorStop(0.45,'#141017'); hg.addColorStop(1,'#0a0810');
+  ctx.fillStyle=hg;
+  drawHairMass();
+  ctx.fill();
+  // hair sheen strands sway
+  ctx.strokeStyle='rgba(43,58,74,0.55)'; ctx.lineWidth=3; ctx.lineCap='round';
+  for(let i=-2;i<=2;i++){ if(i===0) continue;
+    const x0=i*36; const sway=Math.sin(t*1.1+i)*8;
+    ctx.beginPath(); ctx.moveTo(x0,-120);
+    ctx.bezierCurveTo(x0-10,0, x0+sway,140, x0+sway*1.5,250); ctx.stroke(); }
+  // cowrie rings
+  ctx.fillStyle='#e7b64b';
+  [[-96,20],[96,20],[-78,150],[78,150]].forEach(p=>{ellipse(p[0],p[1],9,6);ctx.fill();});
+  ctx.restore();
+
+  // ---- swimming tail ----
+  ctx.save();
+  const seg = 26, len = 360, topW = 78, y0 = 40;
+  const pts=[];
+  for(let i=0;i<=seg;i++){
+    const f=i/seg; const y=y0+f*len;
+    const phase = f*3.4 - t*2.2;
+    const amp = 8 + f*54;             // more sway toward the tail
+    const x = Math.sin(phase)*amp;
+    const w = topW*(1-f*0.72);
+    pts.push({x,y,w});
+  }
+  // tail fill
+  const tg=ctx.createLinearGradient(-60,y0,60,y0+len);
+  tg.addColorStop(0,'#eafffb'); tg.addColorStop(0.2,'#5fe6d8'); tg.addColorStop(0.55,'#1f9e9a'); tg.addColorStop(0.85,'#0e5a6a'); tg.addColorStop(1,'#083845');
+  ctx.fillStyle=tg; ctx.strokeStyle='#083845'; ctx.lineWidth=3;
+  ctx.beginPath();
+  ctx.moveTo(pts[0].x-pts[0].w/2, pts[0].y);
+  for(const p of pts) ctx.lineTo(p.x-p.w/2,p.y);
+  for(let i=pts.length-1;i>=0;i--) ctx.lineTo(pts[i].x+pts[i].w/2,pts[i].y);
+  ctx.closePath(); ctx.fill(); ctx.stroke();
+
+  // flukes at bottom
+  const tip=pts[pts.length-1];
+  ctx.fillStyle='rgba(127,240,228,0.92)'; ctx.strokeStyle='#0e5a6a'; ctx.lineWidth=2.5;
+  const fl = Math.sin(t*2.2 - 3.4)*54; // matches tail phase end
+  ctx.beginPath();
+  ctx.moveTo(tip.x, tip.y-10);
+  ctx.bezierCurveTo(tip.x-90+fl, tip.y+20, tip.x-120+fl, tip.y+90, tip.x-60+fl, tip.y+120);
+  ctx.bezierCurveTo(tip.x-20+fl, tip.y+70, tip.x-6, tip.y+40, tip.x, tip.y+20);
+  ctx.bezierCurveTo(tip.x+6, tip.y+40, tip.x+20+fl, tip.y+70, tip.x+60+fl, tip.y+120);
+  ctx.bezierCurveTo(tip.x+120+fl, tip.y+90, tip.x+90+fl, tip.y+20, tip.x, tip.y-10);
+  ctx.closePath(); ctx.fill(); ctx.stroke();
+  // fin ribs
+  ctx.strokeStyle='rgba(234,255,251,0.45)'; ctx.lineWidth=2;
+  for(let k=-2;k<=2;k++){ ctx.beginPath(); ctx.moveTo(tip.x+k*8, tip.y+10);
+    ctx.lineTo(tip.x+k*26+fl, tip.y+105); ctx.stroke(); }
+
+  // scales along tail (arcs)
+  ctx.strokeStyle='rgba(11,70,80,0.5)'; ctx.lineWidth=2;
+  for(let i=2;i<pts.length-1;i+=2){ const p=pts[i];
+    for(let j=-1;j<=1;j++){ const ox=j*p.w*0.32;
+      ctx.beginPath(); ctx.arc(p.x+ox, p.y, p.w*0.2, Math.PI*0.15, Math.PI*0.85); ctx.stroke(); } }
+  // highlight
+  ctx.strokeStyle='rgba(234,255,251,0.4)'; ctx.lineWidth=5; ctx.lineCap='round';
+  ctx.beginPath(); for(let i=0;i<pts.length;i++){ const p=pts[i]; const x=p.x-p.w*0.22;
+    i===0?ctx.moveTo(x,p.y):ctx.lineTo(x,p.y);} ctx.stroke();
+  ctx.restore();
+}
+
+function drawHairMass(){
+  ctx.beginPath();
+  ctx.moveTo(0,-206);
+  ctx.bezierCurveTo(-94,-206,-130,-120,-128,12);
+  ctx.bezierCurveTo(-126,140,-106,252,-78,310);
+  ctx.bezierCurveTo(-66,244,-70,146,-54,56);
+  ctx.bezierCurveTo(-36,-36,-22,-120,0,-136);
+  ctx.bezierCurveTo(22,-120,36,-36,54,56);
+  ctx.bezierCurveTo(70,146,66,244,78,310);
+  ctx.bezierCurveTo(106,252,126,140,128,12);
+  ctx.bezierCurveTo(130,-120,94,-206,0,-206);
+  ctx.closePath();
+}
+
+// torso + bodice
+function drawBody(){
+  ctx.save();
+  // shoulders/upper body
+  const sg=ctx.createLinearGradient(0,-30,0,150);
+  sg.addColorStop(0,'#a06a49'); sg.addColorStop(0.55,'#7a4a33'); sg.addColorStop(1,'#5e3625');
+  ctx.fillStyle=sg;
+  ctx.beginPath();
+  ctx.moveTo(-94,10);
+  ctx.bezierCurveTo(-62,-18,-30,-28,0,-28);
+  ctx.bezierCurveTo(30,-28,62,-18,94,10);
+  ctx.bezierCurveTo(116,36,124,88,118,140);
+  ctx.bezierCurveTo(82,122,50,114,0,114);
+  ctx.bezierCurveTo(-50,114,-82,122,-118,140);
+  ctx.bezierCurveTo(-124,88,-116,36,-94,10);
+  ctx.closePath(); ctx.fill();
+  // collarbone
+  ctx.strokeStyle='rgba(78,44,29,0.5)'; ctx.lineWidth=3;
+  ctx.beginPath(); ctx.moveTo(-52,-8); ctx.quadraticCurveTo(0,10,52,-8); ctx.stroke();
+
+  // white bodice + red band
+  ctx.fillStyle='#efe6d0';
+  ctx.beginPath(); ctx.moveTo(-112,90);
+  ctx.bezierCurveTo(-62,130,62,130,112,90);
+  ctx.bezierCurveTo(122,148,116,192,106,220);
+  ctx.bezierCurveTo(50,202,-50,202,-106,220);
+  ctx.bezierCurveTo(-116,192,-122,148,-112,90); ctx.closePath(); ctx.fill();
+  const rg=ctx.createLinearGradient(0,90,0,170);
+  rg.addColorStop(0,'#ff8a86'); rg.addColorStop(0.55,'#d23a52'); rg.addColorStop(1,'#8e1f34');
+  ctx.fillStyle=rg;
+  ctx.beginPath(); ctx.moveTo(-112,90);
+  ctx.bezierCurveTo(-62,130,62,130,112,90);
+  ctx.bezierCurveTo(118,120,118,144,112,166);
+  ctx.bezierCurveTo(50,150,-50,150,-112,166);
+  ctx.bezierCurveTo(-118,144,-118,120,-112,90); ctx.closePath(); ctx.fill();
+  // gold straps + trims
+  ctx.strokeStyle='#e7b64b'; ctx.lineWidth=6; ctx.lineCap='round';
+  ctx.beginPath(); ctx.moveTo(-78,12); ctx.quadraticCurveTo(-66,60,-50,98); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(78,12); ctx.quadraticCurveTo(66,60,50,98); ctx.stroke();
+  ctx.lineWidth=5; ctx.beginPath(); ctx.moveTo(-106,220); ctx.quadraticCurveTo(0,202,106,220); ctx.stroke();
+
+  // necklaces
+  ctx.strokeStyle='#e7b64b'; ctx.lineWidth=5;
+  ctx.beginPath(); ctx.moveTo(-56,12); ctx.quadraticCurveTo(0,44,56,12); ctx.stroke();
+  ctx.strokeStyle='#8e1f34'; ctx.beginPath(); ctx.moveTo(-68,28); ctx.quadraticCurveTo(0,72,68,28); ctx.stroke();
+  ctx.fillStyle='#efe6d0';
+  [[-40,44],[-20,52],[0,55],[20,52],[40,44]].forEach(p=>{ellipse(p[0],p[1],6,6);ctx.fill();});
+  // coral pendant
+  ctx.fillStyle=rg; ctx.beginPath(); ctx.moveTo(0,60);
+  ctx.bezierCurveTo(-8,74,-16,82,-10,94); ctx.bezierCurveTo(-4,104,4,104,10,94);
+  ctx.bezierCurveTo(16,82,8,74,0,60); ctx.closePath(); ctx.fill();
+  ctx.restore();
+}
+
+function drawArmsAndMirror(){
+  ctx.save();
+  // arms cradling
+  const ag=ctx.createLinearGradient(-40,60,40,180);
+  ag.addColorStop(0,'#8c5a3f'); ag.addColorStop(1,'#5e3625');
+  ctx.fillStyle=ag; ctx.strokeStyle='rgba(78,44,29,0.4)'; ctx.lineWidth=2;
+  // left arm
+  ctx.beginPath(); ctx.moveTo(-92,40);
+  ctx.bezierCurveTo(-128,80,-128,146,-84,178);
+  ctx.bezierCurveTo(-56,196,-26,190,-8,168);
+  ctx.bezierCurveTo(-34,176,-58,166,-74,140);
+  ctx.bezierCurveTo(-90,112,-86,78,-64,54); ctx.closePath(); ctx.fill();
+  // right arm
+  ctx.beginPath(); ctx.moveTo(92,40);
+  ctx.bezierCurveTo(128,80,128,146,84,178);
+  ctx.bezierCurveTo(56,196,26,190,8,168);
+  ctx.bezierCurveTo(34,176,58,166,74,140);
+  ctx.bezierCurveTo(90,112,86,78,64,54); ctx.closePath(); ctx.fill();
+
+  // mirror
+  const mx=0,my=150, glint=0.6+0.4*Math.sin(t*2);
+  ctx.save();
+  ctx.shadowColor='rgba(120,246,239,'+(0.5+flash*0.5)+')'; ctx.shadowBlur=30+flash*40;
+  ctx.fillStyle='#e7b64b'; ellipse(mx,my,80,84); ctx.fill();
+  ctx.restore();
+  ctx.fillStyle='#0e3a45'; ellipse(mx,my,66,70); ctx.fill();
+  const mg=ctx.createRadialGradient(mx-22,my-22,6,mx,my,72);
+  mg.addColorStop(0,'#ffffff'); mg.addColorStop(0.3,'#bfeef0'); mg.addColorStop(0.65,'#4aa9b5'); mg.addColorStop(1,'#0e3a45');
+  ctx.fillStyle=mg; ellipse(mx,my-4,60,64); ctx.fill();
+  // moving shimmer
+  ctx.save(); ctx.beginPath(); ellipse(mx,my-4,60,64); ctx.clip();
+  ctx.strokeStyle='rgba(255,255,255,'+glint+')'; ctx.lineWidth=8; ctx.lineCap='round';
+  const sh=Math.sin(t*1.3)*16;
+  ctx.beginPath(); ctx.moveTo(mx-30+sh,my-50); ctx.quadraticCurveTo(mx-14+sh,my, mx-30+sh,my+50); ctx.stroke();
+  ctx.lineWidth=4; ctx.beginPath(); ctx.moveTo(mx+18+sh,my-44); ctx.quadraticCurveTo(mx+28+sh,my, mx+18+sh,my+44); ctx.stroke();
+  ctx.restore();
+  // handle
+  ctx.fillStyle='#e7b64b'; roundRect(mx-7,my+78,14,40,7); ctx.fill();
+  ctx.restore();
+}
+
+// head with subtle look-follow + blink
+function drawHead(lookX, lookY){
+  ctx.save();
+  const hx = lookX*10, hy=-120 + lookY*4;
+  ctx.translate(hx,hy);
+  // face
+  const fg=ctx.createLinearGradient(0,-84,0,110);
+  fg.addColorStop(0,'#a06a49'); fg.addColorStop(0.55,'#7a4a33'); fg.addColorStop(1,'#5e3625');
+  ctx.fillStyle=fg;
+  ctx.beginPath();
+  ctx.moveTo(0,-88);
+  ctx.bezierCurveTo(-52,-88,-84,-44,-84,10);
+  ctx.bezierCurveTo(-84,66,-52,110,0,110);
+  ctx.bezierCurveTo(52,110,84,66,84,10);
+  ctx.bezierCurveTo(84,-44,52,-88,0,-88);
+  ctx.closePath(); ctx.fill();
+  // cheeks
+  ctx.fillStyle='rgba(181,118,90,0.35)'; ellipse(-46,36,16,11); ctx.fill(); ellipse(46,36,16,11); ctx.fill();
+  // front hair framing
+  const hg=ctx.createLinearGradient(0,-90,0,20); hg.addColorStop(0,'#1b1720'); hg.addColorStop(1,'#0a0810');
+  ctx.fillStyle=hg;
+  ctx.beginPath(); ctx.moveTo(-84,6); ctx.bezierCurveTo(-96,-56,-58,-96,0,-100);
+  ctx.bezierCurveTo(-30,-84,-46,-52,-46,-8); ctx.bezierCurveTo(-64,-4,-76,0,-84,6); ctx.closePath(); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(84,6); ctx.bezierCurveTo(96,-56,58,-96,0,-100);
+  ctx.bezierCurveTo(30,-84,46,-52,46,-8); ctx.bezierCurveTo(64,-4,76,0,84,6); ctx.closePath(); ctx.fill();
+
+  const eo = lookX*6, evo=lookY*3; // eye offset toward cursor
+  // brows
+  ctx.strokeStyle='#160f0c'; ctx.lineWidth=6; ctx.lineCap='round';
+  ctx.beginPath(); ctx.moveTo(-58,-24); ctx.quadraticCurveTo(-40,-34,-18,-26); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(58,-24); ctx.quadraticCurveTo(40,-34,18,-26); ctx.stroke();
+  // gold shadow
+  ctx.strokeStyle='rgba(231,182,75,0.85)'; ctx.lineWidth=2.5;
+  ctx.beginPath(); ctx.moveTo(-56,-14); ctx.quadraticCurveTo(-40,-22,-20,-16); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(56,-14); ctx.quadraticCurveTo(40,-22,20,-16); ctx.stroke();
+  // eyes
+  const eyeOpen = blink>0 ? 0.12 : 1;
+  drawEye(-38,0,eo,evo,eyeOpen); drawEye(38,0,eo,evo,eyeOpen);
+  // nose
+  ctx.strokeStyle='rgba(78,44,29,0.5)'; ctx.lineWidth=2.6;
+  ctx.beginPath(); ctx.moveTo(6,4); ctx.quadraticCurveTo(10,30,16,42); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(-8,46); ctx.quadraticCurveTo(4,54,18,45); ctx.stroke();
+  // lips
+  ctx.fillStyle='#7a2436';
+  ctx.beginPath(); ctx.moveTo(-30,64); ctx.quadraticCurveTo(0,58,30,64); ctx.quadraticCurveTo(0,60,-30,64); ctx.fill();
+  const lg=ctx.createLinearGradient(0,60,0,80); lg.addColorStop(0,'#ff8a86'); lg.addColorStop(1,'#d23a52');
+  ctx.fillStyle=lg;
+  ctx.beginPath(); ctx.moveTo(-30,64); ctx.quadraticCurveTo(0,56,30,64); ctx.quadraticCurveTo(0,82,-30,64); ctx.fill();
+  ctx.strokeStyle='rgba(90,22,38,0.6)'; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(-20,66); ctx.quadraticCurveTo(0,72,20,66); ctx.stroke();
+  // forehead jewel
+  ctx.fillStyle='#d23a52'; ellipse(0,-58,8,8); ctx.fill();
+  ctx.strokeStyle='#e7b64b'; ctx.lineWidth=2; ctx.beginPath(); ctx.arc(0,-58,9,0,6.283); ctx.stroke();
+  ctx.restore();
+}
+function drawEye(x,y,eo,evo,open){
+  ctx.save(); ctx.translate(x,y);
+  // white
+  ctx.fillStyle='#fbf7ee'; ctx.beginPath();
+  ctx.ellipse(0,0,20,12*open,0,0,6.283); ctx.fill();
+  if(open>0.4){
+    ctx.fillStyle='#2a1a10'; ellipse(eo,evo,9,9); ctx.fill();
+    ctx.fillStyle='#000'; ellipse(eo,evo,4.2,4.2); ctx.fill();
+    ctx.fillStyle='#fff'; ellipse(eo-3,evo-3,2,2); ctx.fill();
+  }
+  // lash line
+  ctx.strokeStyle='#160f0c'; ctx.lineWidth=3.2; ctx.lineCap='round';
+  ctx.beginPath(); ctx.ellipse(0,0,20,12*open,0,Math.PI*1.02,Math.PI*1.98); ctx.stroke();
+  ctx.restore();
+}
+
+function drawCrown(){
+  ctx.save(); ctx.translate(0,-232);
+  // band
+  ctx.fillStyle='#e7b64b';
+  ctx.beginPath(); ctx.moveTo(-84,18); ctx.quadraticCurveTo(0,-22,84,18); ctx.quadraticCurveTo(0,4,-84,18); ctx.fill();
+  // coral spikes
+  const cg=ctx.createLinearGradient(0,-40,0,10); cg.addColorStop(0,'#ff8a86'); cg.addColorStop(1,'#8e1f34');
+  ctx.fillStyle=cg; ctx.strokeStyle='#e7b64b'; ctx.lineWidth=1.5;
+  spike(0,-4,-40); spike(-40,4,-30); spike(40,4,-30); spike(-72,16,-22); spike(72,16,-22);
+  // cowries
+  ctx.fillStyle='#efe6d0'; [[-30,6],[30,6],[-56,12],[56,12]].forEach(p=>{ellipse(p[0],p[1],7,5);ctx.fill();});
+  // cabochon
+  const mg=ctx.createRadialGradient(-4,-6,2,0,0,14); mg.addColorStop(0,'#fff'); mg.addColorStop(0.6,'#4aa9b5'); mg.addColorStop(1,'#0e3a45');
+  ctx.fillStyle=mg; ellipse(0,-2,12,12); ctx.fill();
+  ctx.strokeStyle='#e7b64b'; ctx.lineWidth=3; ctx.beginPath(); ctx.arc(0,-2,13,0,6.283); ctx.stroke();
+  ctx.restore();
+  function spike(x,y,ty){ ctx.beginPath(); ctx.moveTo(x-7,y); ctx.lineTo(x,y+ty); ctx.lineTo(x+7,y); ctx.closePath(); ctx.fill(); ctx.stroke(); }
+}
+
+// helpers
+function ellipse(x,y,rx,ry){ ctx.beginPath(); ctx.ellipse(x,y,rx,ry,0,0,6.283); }
+function roundRect(x,y,w,h,r){ ctx.beginPath(); ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r); ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath(); }
+
+// kick off + animate stat bars
+requestAnimationFrame(loop);
+window.addEventListener('load', ()=>{ document.querySelectorAll('.fill').forEach(f=>{ setTimeout(()=>f.style.width=f.dataset.w, 250); }); });
+document.querySelectorAll('.fill').forEach(f=>{ setTimeout(()=>f.style.width=f.dataset.w, 350); });
+</script>
+</body>
+</html>

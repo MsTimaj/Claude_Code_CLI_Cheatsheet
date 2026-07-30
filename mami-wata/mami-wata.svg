@@ -1,0 +1,358 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 1120" width="900" height="1120" role="img" aria-label="Mami Wata, West African water spirit — stylized emblem portrait">
+  <title>Mami Wata — Mother of Waters</title>
+  <defs>
+    <!-- ======== GRADIENTS ======== -->
+    <radialGradient id="bg" cx="50%" cy="42%" r="75%">
+      <stop offset="0%"  stop-color="#12586a"/>
+      <stop offset="45%" stop-color="#0b3a4c"/>
+      <stop offset="100%" stop-color="#04141d"/>
+    </radialGradient>
+    <radialGradient id="halo" cx="50%" cy="42%" r="42%">
+      <stop offset="0%"  stop-color="#5fe6d8" stop-opacity="0.55"/>
+      <stop offset="55%" stop-color="#2aa7a0" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#2aa7a0" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="skin" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%"  stop-color="#a06a49"/>
+      <stop offset="55%" stop-color="#7a4a33"/>
+      <stop offset="100%" stop-color="#5e3625"/>
+    </linearGradient>
+    <linearGradient id="skinArm" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%"  stop-color="#8c5a3f"/>
+      <stop offset="100%" stop-color="#5e3625"/>
+    </linearGradient>
+    <linearGradient id="hair" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%"  stop-color="#26323f"/>
+      <stop offset="45%" stop-color="#141017"/>
+      <stop offset="100%" stop-color="#0a0810"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%"  stop-color="#ffe39a"/>
+      <stop offset="45%" stop-color="#e7b64b"/>
+      <stop offset="100%" stop-color="#a9740f"/>
+    </linearGradient>
+    <linearGradient id="goldH" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%"  stop-color="#a9740f"/>
+      <stop offset="50%" stop-color="#ffe39a"/>
+      <stop offset="100%" stop-color="#a9740f"/>
+    </linearGradient>
+    <linearGradient id="coral" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%"  stop-color="#ff8a86"/>
+      <stop offset="55%" stop-color="#d23a52"/>
+      <stop offset="100%" stop-color="#8e1f34"/>
+    </linearGradient>
+    <linearGradient id="tail" x1="0" y1="0" x2="0.4" y2="1">
+      <stop offset="0%"   stop-color="#eafffb"/>
+      <stop offset="22%"  stop-color="#5fe6d8"/>
+      <stop offset="55%"  stop-color="#1f9e9a"/>
+      <stop offset="80%"  stop-color="#0e5a6a"/>
+      <stop offset="100%" stop-color="#083845"/>
+    </linearGradient>
+    <linearGradient id="fin" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%"  stop-color="#7ff0e4" stop-opacity="0.95"/>
+      <stop offset="100%" stop-color="#12707a" stop-opacity="0.85"/>
+    </linearGradient>
+    <linearGradient id="serpent" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%"  stop-color="#b7e36a"/>
+      <stop offset="50%" stop-color="#5a9a3f"/>
+      <stop offset="100%" stop-color="#2e5e2a"/>
+    </linearGradient>
+    <radialGradient id="mirror" cx="38%" cy="34%" r="72%">
+      <stop offset="0%"  stop-color="#ffffff"/>
+      <stop offset="30%" stop-color="#bfeef0"/>
+      <stop offset="65%" stop-color="#4aa9b5"/>
+      <stop offset="100%" stop-color="#0e3a45"/>
+    </radialGradient>
+    <linearGradient id="bodice" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%"  stop-color="#f6 efe0"/>
+      <stop offset="0%"  stop-color="#f6efe0"/>
+      <stop offset="100%" stop-color="#d9cdb0"/>
+    </linearGradient>
+    <radialGradient id="pearl" cx="35%" cy="30%" r="75%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="60%" stop-color="#efe6d0"/>
+      <stop offset="100%" stop-color="#b7a37a"/>
+    </radialGradient>
+
+    <!-- ======== FILTERS ======== -->
+    <filter id="soft" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="6"/>
+    </filter>
+    <filter id="glow" x="-60%" y="-60%" width="220%" height="220%">
+      <feGaussianBlur stdDeviation="10" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+
+    <!-- scale pattern for the tail -->
+    <pattern id="scales" width="34" height="30" patternUnits="userSpaceOnUse" patternTransform="rotate(0)">
+      <path d="M0 15 A17 15 0 0 1 34 15 M-17 30 A17 15 0 0 1 17 30 M17 30 A17 15 0 0 1 51 30"
+            fill="none" stroke="#0b4650" stroke-opacity="0.5" stroke-width="2.2"/>
+    </pattern>
+    <!-- serpent belly scales -->
+    <pattern id="snakeSkin" width="26" height="18" patternUnits="userSpaceOnUse">
+      <path d="M0 9 A13 9 0 0 1 26 9" fill="none" stroke="#20401e" stroke-opacity="0.6" stroke-width="2"/>
+    </pattern>
+  </defs>
+
+  <!-- ============ BACKGROUND ============ -->
+  <rect width="900" height="1120" fill="url(#bg)"/>
+  <circle cx="450" cy="470" r="430" fill="url(#halo)"/>
+
+  <!-- light rays (soft, low opacity) -->
+  <g opacity="0.08" fill="#bff6ef" filter="url(#soft)">
+    <path d="M450 60 L500 900 L400 900 Z"/>
+    <path d="M250 90 L410 900 L330 900 Z"/>
+    <path d="M650 90 L570 900 L490 900 Z"/>
+    <path d="M140 220 L350 940 L280 960 Z"/>
+    <path d="M760 220 L620 940 L550 960 Z"/>
+  </g>
+
+  <!-- decorative outer ring with cowrie beads -->
+  <g>
+    <circle cx="450" cy="470" r="398" fill="none" stroke="url(#goldH)" stroke-width="4" opacity="0.55"/>
+    <circle cx="450" cy="470" r="384" fill="none" stroke="#0a2630" stroke-width="2" opacity="0.6"/>
+    <g fill="url(#gold)">
+      <!-- beads placed around a circle (generated by hand at key angles) -->
+      <circle cx="450" cy="72"  r="7"/><circle cx="592" cy="98"  r="6"/><circle cx="713" cy="176" r="6"/>
+      <circle cx="799" cy="296" r="6"/><circle cx="835" cy="440" r="7"/><circle cx="820" cy="590" r="6"/>
+      <circle cx="757" cy="720" r="6"/><circle cx="108" cy="590" r="6"/><circle cx="65"  cy="440" r="7"/>
+      <circle cx="101" cy="296" r="6"/><circle cx="187" cy="176" r="6"/><circle cx="308" cy="98"  r="6"/>
+      <circle cx="143" cy="720" r="6"/>
+    </g>
+  </g>
+
+  <!-- distant bubbles -->
+  <g fill="#bff6ef" opacity="0.18">
+    <circle cx="230" cy="360" r="10"/><circle cx="690" cy="330" r="14"/><circle cx="760" cy="520" r="8"/>
+    <circle cx="160" cy="560" r="7"/><circle cx="720" cy="680" r="11"/><circle cx="205" cy="700" r="9"/>
+    <circle cx="620" cy="820" r="7"/><circle cx="300" cy="840" r="12"/>
+  </g>
+
+  <!-- ============ SERPENT ARCH (rainbow / python overhead) ============ -->
+  <g filter="url(#soft)" opacity="0.35">
+    <path d="M250 470 C230 240 360 120 450 120 C540 120 670 240 650 470"
+          fill="none" stroke="#0a2a12" stroke-width="60" stroke-linecap="round"/>
+  </g>
+  <g>
+    <path d="M250 470 C230 240 360 120 450 120 C540 120 670 240 650 470"
+          fill="none" stroke="url(#serpent)" stroke-width="48" stroke-linecap="round"/>
+    <path d="M250 470 C230 240 360 120 450 120 C540 120 670 240 650 470"
+          fill="none" stroke="url(#snakeSkin)" stroke-width="48" stroke-linecap="round" opacity="0.6"/>
+    <!-- gold banding -->
+    <g stroke="url(#gold)" stroke-width="6" opacity="0.85" fill="none" stroke-linecap="round">
+      <path d="M262 380 q-8 -6 -14 -2"/><path d="M300 250 q-6 -8 -14 -6"/>
+      <path d="M598 250 q6 -8 14 -6"/><path d="M638 380 q8 -6 14 -2"/>
+    </g>
+    <!-- serpent head at top center, hood -->
+    <g>
+      <path d="M450 120 C412 120 396 150 402 182 C408 210 492 210 498 182 C504 150 488 120 450 120 Z" fill="url(#serpent)"/>
+      <path d="M450 128 C424 128 414 150 418 176 C440 168 460 168 482 176 C486 150 476 128 450 128 Z" fill="#c9ea86" opacity="0.7"/>
+      <circle cx="432" cy="158" r="6" fill="#1a1208"/><circle cx="468" cy="158" r="6" fill="#1a1208"/>
+      <circle cx="430" cy="156" r="2" fill="#ffe39a"/><circle cx="466" cy="156" r="2" fill="#ffe39a"/>
+      <!-- forked tongue -->
+      <path d="M450 206 L450 230 M450 230 L442 244 M450 230 L458 244" stroke="#d23a52" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+    </g>
+  </g>
+
+  <!-- ============ MERMAID TAIL (centered double fluke) ============ -->
+  <g>
+    <!-- soft fin membranes behind, spreading wide -->
+    <path d="M348 984 C300 936 316 872 372 852 C398 900 402 946 396 986 C380 988 362 988 348 984 Z"
+          fill="url(#fin)" stroke="#0e5a6a" stroke-width="2.5" opacity="0.92"/>
+    <path d="M552 984 C600 936 584 872 528 852 C502 900 498 946 504 986 C520 988 538 988 552 984 Z"
+          fill="url(#fin)" stroke="#0e5a6a" stroke-width="2.5" opacity="0.92"/>
+    <!-- main scaled tail -->
+    <path d="M402 642
+             C380 752 382 852 430 906
+             C404 940 372 968 344 990
+             C398 982 434 952 450 908
+             C466 952 502 982 556 990
+             C528 968 496 940 470 906
+             C518 852 520 752 498 642
+             C466 632 434 632 402 642 Z"
+          fill="url(#tail)" stroke="#083845" stroke-width="3"/>
+    <path d="M402 642
+             C380 752 382 852 430 906
+             C404 940 372 968 344 990
+             C398 982 434 952 450 908
+             C466 952 502 982 556 990
+             C528 968 496 940 470 906
+             C518 852 520 752 498 642
+             C466 632 434 632 402 642 Z"
+          fill="url(#scales)" opacity="0.9"/>
+    <!-- fin ribs -->
+    <g stroke="#eafffb" stroke-width="2" opacity="0.45" fill="none">
+      <path d="M372 866 C356 906 356 946 372 978"/>
+      <path d="M528 866 C544 906 544 946 528 978"/>
+      <path d="M432 908 C420 938 400 962 372 980"/>
+      <path d="M468 908 C480 938 500 962 528 980"/>
+    </g>
+    <!-- tail centre highlight -->
+    <path d="M436 652 C420 752 424 850 448 902" fill="none" stroke="#eafffb" stroke-width="6" opacity="0.4" stroke-linecap="round"/>
+  </g>
+
+  <!-- ============ HAIR (behind — long flowing locks draping down) ============ -->
+  <path d="M450 214
+           C356 214 320 300 322 432
+           C324 560 344 672 372 730
+           C384 664 380 566 396 476
+           C414 384 428 300 450 284
+           C472 300 486 384 504 476
+           C520 566 516 664 528 730
+           C556 672 576 560 578 432
+           C580 300 544 214 450 214 Z" fill="url(#hair)"/>
+  <!-- hair inner strands / sheen -->
+  <g stroke="#2b3a4a" stroke-width="4" opacity="0.55" fill="none" stroke-linecap="round">
+    <path d="M360 340 C348 460 356 600 380 700"/>
+    <path d="M540 340 C552 460 544 600 520 700"/>
+    <path d="M400 320 C392 470 404 600 420 690"/>
+    <path d="M500 320 C508 470 496 600 480 690"/>
+  </g>
+  <!-- hair cowrie rings on the locks -->
+  <g fill="url(#gold)">
+    <ellipse cx="360" cy="520" rx="9" ry="6"/><ellipse cx="540" cy="520" rx="9" ry="6"/>
+    <ellipse cx="378" cy="648" rx="8" ry="5"/><ellipse cx="522" cy="648" rx="8" ry="5"/>
+  </g>
+
+  <!-- ============ NECK & SHOULDERS / TORSO ============ -->
+  <path d="M414 392 h72 v46 c0 22 -72 22 -72 0 Z" fill="url(#skin)"/>
+  <!-- shoulders/upper body (narrower, natural) -->
+  <path d="M356 468 C388 442 420 432 450 432 C480 432 512 442 544 468
+           C566 494 574 546 568 598 C532 580 500 572 450 572 C400 572 368 580 332 598
+           C326 546 334 494 356 468 Z" fill="url(#skin)"/>
+  <!-- collarbone shading -->
+  <path d="M398 452 C422 468 478 468 502 452" fill="none" stroke="#4e2c1d" stroke-width="3" opacity="0.5"/>
+  <ellipse cx="388" cy="486" rx="10" ry="7" fill="#4e2c1d" opacity="0.25"/>
+  <ellipse cx="512" cy="486" rx="10" ry="7" fill="#4e2c1d" opacity="0.25"/>
+
+  <!-- white wrap top with red band + gold trim -->
+  <path d="M338 548 C388 588 512 588 562 548 C572 606 566 650 556 678
+           C500 660 400 660 344 678 C334 650 328 606 338 548 Z" fill="url(#bodice)"/>
+  <path d="M338 548 C388 588 512 588 562 548 C568 578 568 602 562 624
+           C500 608 400 608 338 624 C332 602 332 578 338 548 Z" fill="url(#coral)" opacity="0.95"/>
+  <!-- shoulder straps -->
+  <path d="M372 470 C384 508 392 528 400 556" stroke="url(#gold)" stroke-width="6" fill="none" stroke-linecap="round"/>
+  <path d="M528 470 C516 508 508 528 500 556" stroke="url(#gold)" stroke-width="6" fill="none" stroke-linecap="round"/>
+  <path d="M344 678 C400 660 500 660 556 678" fill="none" stroke="url(#gold)" stroke-width="5"/>
+  <path d="M338 600 C400 616 500 616 562 600" fill="none" stroke="url(#gold)" stroke-width="3" opacity="0.8"/>
+
+  <!-- ============ ARMS holding the mirror ============ -->
+  <g>
+    <path d="M330 505 C300 545 300 600 336 636 C372 664 404 660 430 632 C404 640 378 632 360 606
+             C342 580 344 546 366 520 C352 508 340 504 330 505 Z" fill="url(#skinArm)"/>
+    <path d="M570 505 C600 545 600 600 564 636 C528 664 496 660 470 632 C496 640 522 632 540 606
+             C558 580 556 546 534 520 C548 508 560 504 570 505 Z" fill="url(#skinArm)"/>
+  </g>
+
+  <!-- ============ MIRROR (at the heart / water surface) ============ -->
+  <g filter="url(#glow)">
+    <ellipse cx="450" cy="612" rx="78" ry="82" fill="url(#gold)"/>
+    <ellipse cx="450" cy="612" rx="66" ry="70" fill="#0e3a45"/>
+    <ellipse cx="450" cy="606" rx="60" ry="64" fill="url(#mirror)"/>
+    <!-- reflected shimmer -->
+    <path d="M420 566 C440 590 440 622 424 654" stroke="#ffffff" stroke-width="8" opacity="0.7" fill="none" stroke-linecap="round"/>
+    <path d="M470 574 C482 596 482 624 470 648" stroke="#ffffff" stroke-width="4" opacity="0.5" fill="none" stroke-linecap="round"/>
+    <!-- mirror handle -->
+    <rect x="443" y="688" width="14" height="40" rx="7" fill="url(#gold)"/>
+  </g>
+
+  <!-- ============ NECKLACES (cowrie, coral, gold beads) ============ -->
+  <g>
+    <path d="M394 470 C420 500 480 500 506 470" fill="none" stroke="url(#gold)" stroke-width="5"/>
+    <path d="M382 486 C420 528 480 528 518 486" fill="none" stroke="#8e1f34" stroke-width="5"/>
+    <g fill="url(#pearl)">
+      <circle cx="410" cy="492" r="6"/><circle cx="432" cy="500" r="6"/><circle cx="450" cy="503" r="6.5"/>
+      <circle cx="468" cy="500" r="6"/><circle cx="490" cy="492" r="6"/>
+    </g>
+    <!-- coral pendant -->
+    <path d="M450 508 c-6 14 -18 20 -14 34 c3 10 22 10 26 0 c4 -14 -6 -20 -12 -34 Z" fill="url(#coral)"/>
+  </g>
+
+  <!-- ============ FACE ============ -->
+  <g>
+    <!-- face -->
+    <path d="M450 200
+             C398 200 366 244 366 300
+             C366 356 396 408 450 408
+             C504 408 534 356 534 300
+             C534 244 502 200 450 200 Z" fill="url(#skin)"/>
+    <!-- cheek warmth -->
+    <ellipse cx="404" cy="330" rx="18" ry="12" fill="#b5765a" opacity="0.35"/>
+    <ellipse cx="496" cy="330" rx="18" ry="12" fill="#b5765a" opacity="0.35"/>
+    <!-- jaw/temple shadow -->
+    <path d="M372 300 C372 356 400 402 450 406 C420 396 396 350 396 300 Z" fill="#5e3625" opacity="0.35"/>
+
+    <!-- brows -->
+    <path d="M392 276 C408 266 430 266 442 274" fill="none" stroke="#160f0c" stroke-width="6" stroke-linecap="round"/>
+    <path d="M458 274 C470 266 492 266 508 276" fill="none" stroke="#160f0c" stroke-width="6" stroke-linecap="round"/>
+
+    <!-- eyes -->
+    <g>
+      <path d="M394 300 C408 288 432 288 444 300 C432 312 408 312 394 300 Z" fill="#fbf7ee"/>
+      <path d="M456 300 C468 288 492 288 506 300 C492 312 468 312 456 300 Z" fill="#fbf7ee"/>
+      <circle cx="420" cy="300" r="8.5" fill="#2a1a10"/><circle cx="480" cy="300" r="8.5" fill="#2a1a10"/>
+      <circle cx="420" cy="300" r="4" fill="#000"/><circle cx="480" cy="300" r="4" fill="#000"/>
+      <circle cx="423" cy="297" r="2" fill="#fff"/><circle cx="483" cy="297" r="2" fill="#fff"/>
+      <!-- upper lash line -->
+      <path d="M392 300 C406 286 434 286 446 298" fill="none" stroke="#160f0c" stroke-width="3.5" stroke-linecap="round"/>
+      <path d="M454 298 C466 286 494 286 508 300" fill="none" stroke="#160f0c" stroke-width="3.5" stroke-linecap="round"/>
+      <!-- gold shadow -->
+      <path d="M392 292 C406 282 434 282 446 290" fill="none" stroke="url(#gold)" stroke-width="2.5" opacity="0.8"/>
+      <path d="M454 290 C466 282 494 282 508 292" fill="none" stroke="url(#gold)" stroke-width="2.5" opacity="0.8"/>
+    </g>
+
+    <!-- nose -->
+    <path d="M456 310 C456 326 456 338 462 346" fill="none" stroke="#4e2c1d" stroke-width="2.5" opacity="0.4" stroke-linecap="round"/>
+    <path d="M438 348 C445 353 455 353 462 347" fill="none" stroke="#4e2c1d" stroke-width="2.8" opacity="0.5" stroke-linecap="round"/>
+    <ellipse cx="443" cy="346" rx="2.2" ry="1.6" fill="#3a2116" opacity="0.5"/>
+    <ellipse cx="457" cy="346" rx="2.2" ry="1.6" fill="#3a2116" opacity="0.5"/>
+
+    <!-- lips -->
+    <path d="M424 364 C438 358 462 358 476 364 C462 360 438 360 424 364 Z" fill="#7a2436"/>
+    <path d="M424 364 C440 356 460 356 476 364 C468 380 432 380 424 364 Z" fill="url(#coral)"/>
+    <path d="M434 366 C444 372 456 372 466 366" fill="none" stroke="#5a1626" stroke-width="2" opacity="0.6"/>
+    <path d="M436 362 C446 358 454 358 464 362" fill="none" stroke="#ffb3ad" stroke-width="2" opacity="0.7"/>
+
+    <!-- forehead jewel -->
+    <circle cx="450" cy="242" r="8" fill="url(#coral)" stroke="url(#gold)" stroke-width="2"/>
+  </g>
+
+  <!-- front hair framing + center part -->
+  <path d="M366 300 C356 250 388 208 450 200 C420 214 402 244 402 286 C388 292 376 296 366 300 Z" fill="url(#hair)"/>
+  <path d="M534 300 C544 250 512 208 450 200 C480 214 498 244 498 286 C512 292 524 296 534 300 Z" fill="url(#hair)"/>
+  <path d="M450 200 C438 216 438 232 450 246 C462 232 462 216 450 200 Z" fill="url(#hair)"/>
+
+  <!-- ============ CROWN (cowrie + coral + central cabochon) ============ -->
+  <g>
+    <path d="M360 236 C400 196 500 196 540 236 C520 226 480 220 450 220 C420 220 380 226 360 236 Z" fill="url(#gold)"/>
+    <!-- coral spikes -->
+    <g fill="url(#coral)" stroke="url(#gold)" stroke-width="1.5">
+      <path d="M450 214 l-8 -34 c-2 -8 18 -8 16 0 Z"/>
+      <path d="M408 222 l-14 -28 c-4 -8 14 -12 16 -4 Z"/>
+      <path d="M492 222 l14 -28 c4 -8 -14 -12 -16 -4 Z"/>
+      <path d="M372 236 l-16 -20 c-6 -8 10 -14 14 -6 Z"/>
+      <path d="M528 236 l16 -20 c6 -8 -10 -14 -14 -6 Z"/>
+    </g>
+    <!-- cowrie beads on band -->
+    <g fill="url(#pearl)">
+      <ellipse cx="420" cy="224" rx="7" ry="5"/><ellipse cx="480" cy="224" rx="7" ry="5"/>
+      <ellipse cx="392" cy="230" rx="6" ry="4"/><ellipse cx="508" cy="230" rx="6" ry="4"/>
+    </g>
+    <!-- central cabochon -->
+    <circle cx="450" cy="212" r="12" fill="url(#mirror)" stroke="url(#gold)" stroke-width="3"/>
+  </g>
+
+  <!-- ============ FOREGROUND bubbles ============ -->
+  <g fill="#eafffb">
+    <circle cx="360" cy="760" r="9" opacity="0.55"/><circle cx="548" cy="740" r="7" opacity="0.5"/>
+    <circle cx="300" cy="900" r="6" opacity="0.45"/><circle cx="600" cy="900" r="8" opacity="0.5"/>
+    <circle cx="512" cy="812" r="5" opacity="0.4"/><circle cx="392" cy="840" r="4" opacity="0.4"/>
+    <circle cx="360" cy="758" r="3" fill="#ffffff" opacity="0.9"/>
+  </g>
+
+  <!-- ============ WORDMARK ============ -->
+  <g text-anchor="middle" font-family="Georgia, 'Times New Roman', serif">
+    <text x="450" y="1052" font-size="58" letter-spacing="6" fill="url(#gold)" font-weight="bold" filter="url(#glow)">MAMI WATA</text>
+    <text x="450" y="1088" font-size="21" letter-spacing="7" fill="#bff6ef">MOTHER OF WATERS</text>
+  </g>
+</svg>
