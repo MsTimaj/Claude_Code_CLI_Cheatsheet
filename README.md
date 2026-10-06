@@ -68,10 +68,10 @@ That's it. You're using Claude Code.
 
 | Command | What It Does |
 |---------|-------------|
-| `/compact` | Frees up memory when conversations get long |
+| `/compact` | Frees up memory when conversations get long ([what a context window is](https://mstimaj.com/decoder/what-is-a-context-window/)) |
 | `/clear` | Fresh start - wipes the conversation |
 | `/resume` | Pick up where you left off in a previous session |
-| `/cost` | See how many tokens you've used |
+| `/cost` | See how many [tokens](https://mstimaj.com/decoder/what-is-a-token-in-ai/) you've used |
 | `/model` | Switch between AI models |
 | `/fast` | Toggle faster responses |
 | `/plan` | Have Claude plan before coding (good for big tasks) |
@@ -80,6 +80,16 @@ That's it. You're using Claude Code.
 | `/help` | When in doubt |
 
 > See [COMMANDS.md](COMMANDS.md) for the complete list with detailed explanations.
+
+---
+
+## Not Sure What a Word Means?
+
+This sheet assumes you already know what a terminal, a token or a context window is. If you do
+not, that is normal, and guessing gets expensive fast.
+
+**[The Decoder](https://mstimaj.com/decoder/)** defines one AI term per page in plain English,
+with the real numbers checked and dated. Free, no account, nothing to install.
 
 ---
 
